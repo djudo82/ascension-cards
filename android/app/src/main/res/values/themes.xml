@@ -2,8 +2,10 @@
 <resources>
     <style name="Theme.Ascension" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="colorPrimary">#1a0f2e</item>
-        <item name="android:statusBarColor">#0a0612</item>
-        <item name="android:navigationBarColor">#0a0612</item>
         <item name="android:windowBackground">#0a0612</item>
+        <!-- No android:statusBarColor/navigationBarColor here - Google Play flagged
+             these as deprecated edge-to-edge APIs (Android 15+). System bar color is
+             now set via enableEdgeToEdge() in MainActivity instead, using the same
+             #0a0612 so the visual result is identical. -->
     </style>
 </resources>

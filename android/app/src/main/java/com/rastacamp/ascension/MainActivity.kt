@@ -1,13 +1,18 @@
 package com.rastacamp.ascension
 
 import android.annotation.SuppressLint
+import android.graphics.Color
 import android.os.Bundle
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 
 class MainActivity : AppCompatActivity() {
 
@@ -17,9 +22,25 @@ class MainActivity : AppCompatActivity() {
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Modern edge-to-edge API (replaces the deprecated theme-level
+        // android:statusBarColor/navigationBarColor Google Play flagged).
+        // Same solid #0a0612 on both bars, so the visual result is unchanged.
+        val barColor = Color.parseColor("#0a0612")
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(barColor),
+            navigationBarStyle = SystemBarStyle.dark(barColor),
+        )
         super.onCreate(savedInstanceState)
         webView = WebView(this)
         setContentView(webView)
+        // Edge-to-edge lets content draw behind the system bars by default;
+        // pad the WebView by the bar insets so the game's card layout isn't
+        // obscured, matching the pre-edge-to-edge layout exactly.
+        ViewCompat.setOnApplyWindowInsetsListener(webView) { view, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
 
         billingBridge = PlayBillingBridge(this, webView)
         googleAuth = GoogleAuthBridge(this, webView)

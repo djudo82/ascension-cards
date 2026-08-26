@@ -12,9 +12,13 @@ if (keystorePropertiesFile.exists()) {
 def webRoot = rootProject.projectDir.parentFile
 
 tasks.register('syncWebAssets', Copy) {
-    description = 'Bundles index.html, cards/, audio/ from repo root into app assets'
+    description = 'Bundles index.html, cards/, audio/ from repo root into app assets. ' +
+        'The Stripe web-checkout link is stripped from the bundled copy — Play policy ' +
+        'prohibits external payment links in-app, and isPlayBuild() only hides that UI ' +
+        'at runtime, it does not remove the literal string from the shipped AAB.'
     from("$webRoot") {
         include 'index.html'
+        filter { line -> line.replace('https://buy.stripe.com/fZu5kDbjO191bR5dhS8AE00', '') }
     }
     from("$webRoot/cards") {
         into 'cards'
@@ -29,14 +33,14 @@ preBuild.dependsOn(tasks.named('syncWebAssets'))
 
 android {
     namespace 'com.rastacamp.ascension'
-    compileSdk 35
+    compileSdk 36
 
     defaultConfig {
         applicationId "com.rastacamp.ascension"
         minSdk 24
-        targetSdk 35
-        versionCode 5
-        versionName "1.0.4"
+        targetSdk 36
+        versionCode 9
+        versionName "1.0.8"
     }
 
     sourceSets {
@@ -58,7 +62,8 @@ android {
 
     buildTypes {
         release {
-            minifyEnabled false
+            minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             if (keystorePropertiesFile.exists()) {
                 signingConfig signingConfigs.release
@@ -76,9 +81,10 @@ android {
 
 dependencies {
     implementation 'androidx.core:core-ktx:1.12.0'
+    implementation 'androidx.activity:activity-ktx:1.9.3'
     implementation 'androidx.appcompat:appcompat:1.6.1'
     implementation 'com.google.android.material:material:1.11.0'
-    implementation 'com.android.billingclient:billing-ktx:7.1.1'
+    implementation 'com.android.billingclient:billing-ktx:8.3.0'
     implementation 'com.google.android.gms:play-services-auth:21.2.0'
 }
 

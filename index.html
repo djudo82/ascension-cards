@@ -52,7 +52,18 @@
           (typeof window.__ASCENSION_PLAY_BUILD__ === "boolean" && window.__ASCENSION_PLAY_BUILD__ === true) ||
           /(?:^|[?&])ascension_play=1(?:&|$)/.test(window.location.search || "");
         var _entitled = localStorage.getItem("ascension_pro_entitled") === "1";
-        if (_playBuild && !_entitled) {
+        if (/(?:^|[?&])(purchase=success|paid=1)(?:&|$)/.test(window.location.search || "")) {
+          localStorage.setItem("ascension_pro_entitled", "1");
+          localStorage.setItem("ascension_pro_mode", "1");
+          _entitled = true;
+          try {
+            var _su = new URL(window.location.href);
+            _su.searchParams.delete("purchase");
+            _su.searchParams.delete("paid");
+            window.history.replaceState(null, "", _su.pathname + _su.search + _su.hash);
+          } catch (_eSu) {}
+        }
+        if (!_entitled) {
           document.documentElement.setAttribute("data-pro", "0");
         } else if (localStorage.getItem("ascension_pro_mode") === "1") {
           document.documentElement.setAttribute("data-pro", "1");
@@ -654,6 +665,13 @@
 
     .hub-pro-restore:hover {
       opacity: 1;
+    }
+
+    .hub-beta {
+      border-color: rgba(140, 190, 255, 0.42);
+      color: #b8dcff;
+      background: rgba(80, 140, 220, 0.1);
+      font-size: 0.92rem;
     }
 
     .is-pro-only,
@@ -2731,6 +2749,13 @@
         <a href="#pro" class="hub-card is-pro-only hub-master" id="linkMasterLevel" title="Master level: game-master order, four finds on a five-card board">🎴 Master level</a>
         <a href="#grimoire" class="hub-card">📖 Grimoire &amp; help</a>
         <a href="#records" class="hub-card">🏆 Records &amp; achievements</a>
+        <a
+          href="https://8c4eeb8d.sibforms.com/serve/MUIFAK-96xldqEuYKlnc0vS2OncQMQIXe9Z2kpQzDOHM6BrCfVIYpVGxeqGnriucGnmHAes7oux9NHSNJrbSO7H1qPm-ieHdVLq0tSEkU87WGGPrKnm63FD4vBOSI594jph6owDm4dTy6w76wzp7aMcDXiFzXtFAWNPXgPLpFZ9lqPI6qdEHqgNMv-yKhxeSVZg8JEiMcK92HMsAjw=="
+          class="hub-card hub-beta"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Leave your email to join the play-testing group"
+        >📧 Join beta testing</a>
         <button type="button" class="hub-card" id="btnOpenSettings">⚙ Settings</button>
         <button type="button" class="hub-card hub-pro" id="btnPro" aria-pressed="false" title="Show or hide Master-level content in the grimoire and the Master level button on this screen">Pro: off</button>
         <button type="button" class="hub-card hub-pro hub-pro-restore" id="btnProRestore" style="display: none" hidden>
@@ -2741,6 +2766,12 @@
         </button>
       </nav>
       <p id="googleAccountLine" style="display: none; margin: 0.65rem 0 0; font-size: 0.88rem; opacity: 0.9; text-align: center"></p>
+      <div id="ascensionStripeUnlock" class="hub-stripe-unlock" hidden style="margin:1rem auto 0;max-width:28rem;text-align:center;padding:0.85rem 1rem;border-radius:12px;background:var(--bg-panel);border:1px solid var(--border-soft)">
+        <p style="margin:0 0 0.65rem;font-size:0.92rem">Unlock <strong>Master level</strong> and Pro grimoire — one-time <strong>$4.99</strong> on the web.</p>
+        <p style="margin:0 0 0.55rem;font-size:0.85rem;opacity:0.9">After payment you return here with Pro unlocked automatically.</p>
+        <script async src="https://js.stripe.com/v3/buy-button.js"></script>
+        <stripe-buy-button buy-button-id="buy_btn_1Th0JmGs5M6VYICJemfMDmYr" publishable-key="pk_live_51Tg9fGGs5M6VYICJjerdsOUmveILN4GaT5XDAsDcvyYJbwsJZaZ7UDhHGdRRULioTBmHFY3bBqfrCkk88eDknb9U00zafoxFpI"></stripe-buy-button>
+      </div>
       <div class="hub-foot">
         <p style="margin:0 0 0.35rem">Ascension runs in your browser or as the Android app — no game server · progress stays on <strong>this device</strong> (export JSON from Master level to move data)</p>
         <p style="margin:0">
@@ -4522,10 +4553,9 @@
 
       function isEntitled() {
         try {
-          if (!isPlayBuild()) return true;
           return localStorage.getItem(KEY_ENTITLED) === "1";
         } catch (e) {
-          return !isPlayBuild();
+          return false;
         }
       }
 
@@ -4570,17 +4600,30 @@
 
       function syncProChrome() {
         syncPlayAccountChrome();
+        var stripeBox = document.getElementById("ascensionStripeUnlock");
+        if (stripeBox) {
+          if (!isPlayBuild() && !isEntitled()) {
+            stripeBox.removeAttribute("hidden");
+          } else {
+            stripeBox.setAttribute("hidden", "hidden");
+          }
+        }
         if (!btn) return;
-        if (isPlayBuild() && !isEntitled()) {
+        if (!isEntitled()) {
           btn.textContent = "Unlock Master — $4.99";
           btn.setAttribute("aria-pressed", "false");
           btn.setAttribute(
             "title",
-            "One-time purchase. Unlocks Master level and Pro grimoire content on this device after Google Play confirms payment.",
+            isPlayBuild()
+              ? "One-time purchase. Unlocks Master level and Pro grimoire content on this device after Google Play confirms payment."
+              : "One-time $4.99 web purchase via Stripe. Unlocks Master level and Pro grimoire on this browser.",
           );
-          if (btnRestore) {
+          if (btnRestore && isPlayBuild()) {
             btnRestore.style.display = "";
             btnRestore.removeAttribute("hidden");
+          } else if (btnRestore) {
+            btnRestore.style.display = "none";
+            btnRestore.setAttribute("hidden", "hidden");
           }
           return;
         }
@@ -4610,7 +4653,7 @@
       }
 
       function setProState(on) {
-        if (isPlayBuild() && !isEntitled()) return;
+        if (!isEntitled()) return;
         document.documentElement.setAttribute("data-pro", on ? "1" : "0");
         try {
           localStorage.setItem(KEY, on ? "1" : "0");
@@ -4640,15 +4683,25 @@
 
       if (btn) {
         btn.addEventListener("click", function () {
-          if (isPlayBuild() && !isEntitled()) {
-            if (window.AscensionPlayBilling && typeof window.AscensionPlayBilling.purchasePro === "function") {
-              window.AscensionPlayBilling.purchasePro(ASCENSION_PLAY_IAP_PRODUCT_ID);
+          if (!isEntitled()) {
+            if (isPlayBuild()) {
+              if (window.AscensionPlayBilling && typeof window.AscensionPlayBilling.purchasePro === "function") {
+                window.AscensionPlayBilling.purchasePro(ASCENSION_PLAY_IAP_PRODUCT_ID);
+              } else {
+                window.alert(
+                  "Billing is not connected. The Android app must implement window.AscensionPlayBilling.purchasePro(\"" +
+                    ASCENSION_PLAY_IAP_PRODUCT_ID +
+                    "\").",
+                );
+              }
             } else {
-              window.alert(
-                "Billing is not connected. The Android app must implement window.AscensionPlayBilling.purchasePro(\"" +
-                  ASCENSION_PLAY_IAP_PRODUCT_ID +
-                  "\").",
-              );
+              var box = document.getElementById("ascensionStripeUnlock");
+              if (box) {
+                box.removeAttribute("hidden");
+                box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+              } else {
+                window.open("https://buy.stripe.com/fZu5kDbjO191bR5dhS8AE00", "_blank", "noopener");
+              }
             }
             return;
           }
