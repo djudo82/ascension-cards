@@ -40,8 +40,14 @@ Write-Host ">>> Preparing site/ ..." -ForegroundColor Cyan
 if (Test-Path $Site) { Remove-Item $Site -Recurse -Force }
 New-Item -ItemType Directory -Path $Site | Out-Null
 Copy-Item (Join-Path $Root "index.html") $Site
+Copy-Item (Join-Path $Root "tournament.html") $Site
 Copy-Item (Join-Path $Root "cards") (Join-Path $Site "cards") -Recurse
 Copy-Item (Join-Path $Root "audio") (Join-Path $Site "audio") -Recurse
+if (Test-Path (Join-Path $Root "seo")) {
+  Copy-Item (Join-Path $Root "seo") (Join-Path $Site "seo") -Recurse
+  Copy-Item (Join-Path $Root "seo\robots.txt") (Join-Path $Site "robots.txt")
+  Copy-Item (Join-Path $Root "seo\sitemap.xml") (Join-Path $Site "sitemap.xml")
+}
 
 $accountArg = @()
 if ($env:CLOUDFLARE_ACCOUNT_ID) {

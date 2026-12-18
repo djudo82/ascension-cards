@@ -21,6 +21,9 @@ jobs:
           cp index.html site/
           cp -r cards site/
           cp -r audio site/
+          cp -r seo site/
+          cp seo/robots.txt site/robots.txt
+          cp seo/sitemap.xml site/sitemap.xml
 
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3

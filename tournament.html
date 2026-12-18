@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASCENSION: Tournament Edition</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Quicksand:wght@300;400;500;600;700&display=swap');
+
+  /* Retrofitted to match the live Ascension palette (suite/automoney/ascension-cards):
+     deep-violet ink, accent purple/pink, gold, teal — plus its Cinzel + Quicksand type pairing. */
+  :root{
+    --ink:#0a0612; --ink-2:#170f28; --ink-3:#221a3a;
+    --sage:#7ee8dc; --sage-glow: rgba(126,232,220,0.35);
+    --lavender:#c4a5ff; --lavender-glow: rgba(196,165,255,0.35);
+    --gold:#f0d78c; --ivory:#e8e4f0; --ivory-dim: rgba(232,228,240,0.6);
+    --coral:#ff9ecd; --line: rgba(196,165,255,0.2);
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0; min-height:100vh;
+    background:
+      radial-gradient(ellipse at 20% 0%, rgba(126,232,220,0.10), transparent 55%),
+      radial-gradient(ellipse at 85% 15%, rgba(196,165,255,0.10), transparent 50%),
+      linear-gradient(180deg,#050310 0%, var(--ink) 45%, #05030c 100%);
+    color:var(--ivory); font-family:'Quicksand', sans-serif; font-weight:400;
+    display:flex; align-items:center; justify-content:center; padding:24px 24px 90px;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.display{ font-family:'Cinzel', serif; font-weight:600; letter-spacing:0.02em; }
+  .eyebrow{ font-family:'Quicksand',sans-serif; text-transform:uppercase; letter-spacing:0.32em; font-size:11px; color:var(--ivory-dim); font-weight:600;}
+  #app{ width:100%; max-width:980px; }
+  .screen{ animation: fadeUp .6s ease both; }
+  @keyframes fadeUp{ from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:translateY(0);} }
+
+  /* ---------- Intro ---------- */
+  .intro{ text-align:center; padding: 60px 20px 30px; position:relative; }
+  .ring-orbit{ position:relative; width:200px; height:200px; margin:0 auto 24px; }
+  .ring-orbit svg{ width:100%; height:100%; }
+  .ring-orbit circle.track{ fill:none; stroke:var(--line); stroke-width:1; }
+  .ring-orbit circle.spin{ fill:none; stroke:url(#g1); stroke-width:1.4; stroke-linecap:round; stroke-dasharray: 40 400; transform-origin:center; animation: spin 7s linear infinite; }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  .ring-orbit .card-glyph{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:15px; letter-spacing:0.4em; color:var(--gold); }
+  .title-word{ font-size:clamp(42px,7.5vw,76px); margin:0; line-height:1; letter-spacing:0.04em;
+    background:linear-gradient(180deg, var(--ivory), var(--sage) 140%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .title-sub{ font-size:clamp(14px,2vw,18px); letter-spacing:0.3em; color:var(--gold); text-transform:uppercase; margin-top:6px;}
+  .tagline{ font-style:italic; color:var(--ivory-dim); margin-top:12px; font-size:18px; }
+  .intro-copy{ max-width:520px; margin:22px auto 0; color:var(--ivory-dim); font-size:14.5px; line-height:1.7; }
+  .intro-btns{ display:flex; gap:14px; justify-content:center; margin-top:30px; flex-wrap:wrap; }
+
+  button.cta{ background:transparent; border:1px solid var(--gold); color:var(--gold); font-family:'Quicksand'; font-size:13px; letter-spacing:0.2em; text-transform:uppercase; padding:14px 32px; border-radius:2px; cursor:pointer; transition:.3s; }
+  button.cta:hover{ background:var(--gold); color:var(--ink); box-shadow:0 0 30px var(--sage-glow); }
+  button.ghost{ background:transparent; border:1px solid var(--line); color:var(--ivory-dim); font-family:'Quicksand'; font-size:12px; letter-spacing:0.16em; text-transform:uppercase; padding:12px 24px; border-radius:2px; cursor:pointer; transition:.25s;}
+  button.ghost:hover{ border-color:var(--ivory-dim); color:var(--ivory); }
+  button.small{ padding:8px 16px; font-size:11px; }
+  button:disabled{ opacity:.25; cursor:default; }
+
+  /* ---------- Settings modal ---------- */
+  .modal-veil{ position:fixed; inset:0; background:rgba(6,13,17,0.82); backdrop-filter:blur(3px); z-index:80; display:flex; align-items:center; justify-content:center; animation:fadeUp .3s ease both;}
+  .modal{ width:100%; max-width:440px; background:var(--ink-2); border:1px solid var(--line); border-radius:10px; padding:30px 28px; }
+  .modal h3{ margin:0 0 4px; font-size:24px; }
+  .modal .sub{ color:var(--ivory-dim); font-size:12.5px; margin-bottom:22px; }
+  .set-row{ display:flex; align-items:center; justify-content:space-between; padding:14px 0; border-top:1px solid var(--line); }
+  .set-row:first-of-type{ border-top:none; }
+  .set-label{ font-size:14px; }
+  .set-desc{ font-size:11.5px; color:var(--ivory-dim); margin-top:2px; }
+  .seg{ display:flex; border:1px solid var(--line); border-radius:20px; overflow:hidden; }
+  .seg button{ background:transparent; border:none; color:var(--ivory-dim); font-family:'Quicksand'; font-size:11px; letter-spacing:0.08em; padding:7px 14px; cursor:pointer; }
+  .seg button.on{ background:var(--sage-glow); color:var(--ivory); }
+  .toggle{ width:44px; height:25px; border-radius:20px; background:var(--ink-3); border:1px solid var(--line); position:relative; cursor:pointer; transition:.25s; flex:none; }
+  .toggle .knob{ position:absolute; top:2px; left:2px; width:19px; height:19px; border-radius:50%; background:var(--ivory-dim); transition:.25s; }
+  .toggle.on{ background: var(--sage-glow); border-color:var(--sage); }
+  .toggle.on .knob{ left:21px; background:var(--sage); }
+  .modal-close{ margin-top:24px; width:100%; }
+
+  /* ---------- Team select ---------- */
+  .teams-wrap{ padding:36px 10px; text-align:center; }
+  .teams-grid{ display:grid; grid-template-columns:1fr auto 1fr; gap:20px; align-items:start; margin-top:26px; }
+  .vs{ font-family:'Cinzel'; font-style:italic; color:var(--ivory-dim); font-size:22px; padding-top:56px; }
+  .team-card{ border:1px solid var(--line); border-radius:6px; padding:22px 16px; background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent); }
+  .team-card.sage{ box-shadow: inset 0 0 0 1px rgba(127,169,155,0.15); }
+  .team-card.lav{ box-shadow: inset 0 0 0 1px rgba(184,169,217,0.15); }
+  .team-name{ font-size:22px; margin:0 0 4px; }
+  .team-card.sage .team-name{ color:var(--sage); }
+  .team-card.lav .team-name{ color:var(--lavender); }
+  .seat{ display:flex; align-items:center; gap:8px; padding:10px 6px; border-top:1px solid var(--line); font-size:13.5px; }
+  .seat:first-of-type{ border-top:none; margin-top:10px; }
+  .seat-dot{ width:7px; height:7px; border-radius:50%; background:var(--ivory-dim); flex:none; }
+  .seat.human .seat-dot{ background:var(--gold); box-shadow:0 0 8px var(--gold); }
+  .seat-name{ flex:1; text-align:left; }
+  .seat-tag{ font-size:10px; letter-spacing:0.1em; text-transform:uppercase; color:var(--ivory-dim); cursor:pointer; padding:3px 6px; border-radius:10px; border:1px solid transparent; }
+  .seat-tag:hover{ border-color:var(--line); }
+  .seat.human .seat-tag{ color:var(--gold); }
+  .humans-note{ margin-top:20px; font-size:12px; color:var(--ivory-dim); }
+  .mode-row{ display:flex; justify-content:center; margin-bottom:8px; }
+  .mode-row .seg button{ padding:9px 18px; font-size:11.5px; }
+  .mode-hint{ font-size:12px; color:var(--ivory-dim); margin-top:10px; max-width:480px; margin-left:auto; margin-right:auto; }
+  .seat-name-input{
+    background:transparent; border:none; border-bottom:1px solid var(--gold); color:var(--ivory);
+    font-family:'Quicksand'; font-size:13.5px; padding:2px 2px; width:100px; outline:none;
+  }
+  .seat-name-input::placeholder{ color:var(--ivory-dim); }
+  .seat-tag.disabled{ opacity:0.25; pointer-events:none; }
+
+  /* ---------- Show layout ---------- */
+  .round-track{ display:flex; justify-content:center; gap:6px; margin-bottom:18px; flex-wrap:wrap; }
+  .rt-item{ font-size:10px; letter-spacing:0.14em; text-transform:uppercase; color:var(--ivory-dim); padding:6px 10px; border:1px solid var(--line); border-radius:20px; opacity:0.5; }
+  .rt-item.active{ opacity:1; border-color:var(--gold); color:var(--gold); }
+  .rt-item.done{ opacity:0.75; border-color:var(--sage); color:var(--sage); }
+
+  .scoreboard{ display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:14px; margin-bottom:6px; }
+  .sb-team{ text-align:center; } .sb-team.left{ text-align:right; } .sb-team.right{ text-align:left; }
+  .sb-name{ font-size:12.5px; letter-spacing:0.14em; text-transform:uppercase; }
+  .sb-team.left .sb-name{ color:var(--sage); } .sb-team.right .sb-name{ color:var(--lavender); }
+  .sb-score{ font-family:'Cinzel'; font-size:42px; line-height:1; margin-top:2px; }
+  .sb-mid{ text-align:center; color:var(--ivory-dim); font-size:10px; letter-spacing:0.18em; }
+  .roster{ display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; position:relative; }
+  .sb-team.left .roster{ justify-content:flex-end; } .sb-team.right .roster{ justify-content:flex-start; }
+  .mini{ font-size:10.5px; padding:5px 9px; border-radius:14px; border:1px solid var(--line); color:var(--ivory-dim); position:relative; }
+  .mini.active{ border-color:var(--gold); color:var(--gold); box-shadow:0 0 12px rgba(217,192,139,0.25); }
+  .mini.human{ border-color: var(--coral); }
+  .mini .streak{ color:var(--coral); margin-left:4px; }
+  .bark{ position:absolute; bottom:calc(100% + 6px); left:50%; transform:translateX(-50%); background:var(--ink-3); border:1px solid var(--line); color:var(--ivory); font-size:10.5px; padding:5px 9px; border-radius:8px; white-space:nowrap; opacity:0; animation: barkIn .35s ease forwards; pointer-events:none; z-index:5;}
+  @keyframes barkIn{ from{opacity:0; transform:translateX(-50%) translateY(4px);} to{opacity:1; transform:translateX(-50%) translateY(0);} }
+
+  /* ---------- Stage ---------- */
+  .stage{ margin-top:20px; border:1px solid var(--line); border-radius:10px; padding:32px 22px 26px;
+    background: radial-gradient(ellipse at 50% -10%, rgba(184,169,217,0.06), transparent 60%), var(--ink-2);
+    text-align:center; position:relative; min-height:320px; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+
+  .card-row{ display:flex; align-items:center; justify-content:center; gap:22px; flex-wrap:wrap; }
+  .playing-card{ width:92px; height:128px; border-radius:9px; background:linear-gradient(160deg,#fbfaf7,#eeeae1);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    box-shadow:0 12px 30px rgba(0,0,0,0.45), 0 0 0 1px rgba(0,0,0,0.06); position:relative; transition:transform .35s ease; }
+  .playing-card .rank{ font-family:'Cinzel'; font-size:36px; font-weight:600; line-height:1; }
+  .playing-card .suit{ font-size:20px; margin-top:2px; }
+  .playing-card.red{ color:#B5544A; } .playing-card.black{ color:#232323; } .playing-card.gold{ color:#A9822F; }
+  .playing-card.back{ background: repeating-linear-gradient(135deg, var(--ink-3), var(--ink-3) 6px, #150f26 6px, #150f26 12px);
+    box-shadow:0 12px 30px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(217,192,139,0.25); }
+  .playing-card.back::after{ content:'✦'; color:var(--gold); font-size:18px; opacity:0.6; }
+  .playing-card.flipped{ animation: flip .5s ease; }
+  @keyframes flip{ 0%{ transform:rotateY(90deg); } 100%{ transform:rotateY(0deg); } }
+  .arrow-between{ color:var(--ivory-dim); font-size:18px; }
+
+  .qslot{ width:76px; height:106px; border-radius:8px; cursor:pointer;
+    background: repeating-linear-gradient(135deg, var(--ink-3), var(--ink-3) 6px, #150f26 6px, #150f26 12px);
+    box-shadow: inset 0 0 0 1px rgba(217,192,139,0.2); display:flex; align-items:center; justify-content:center;
+    transition:.2s; font-size:15px; color:var(--gold); }
+  .qslot:hover:not(.locked){ box-shadow: inset 0 0 0 1px var(--gold); transform:translateY(-3px); }
+  .qslot.locked{ pointer-events:none; opacity:0.35; }
+  .qslot.revealed{ background:linear-gradient(160deg,#fbfaf7,#eeeae1); font-family:'Cinzel'; font-weight:600; }
+  .qslot.revealed .rank{ font-size:26px; } .qslot.revealed .suit{ font-size:15px; }
+  .qslot.chosen{ box-shadow: 0 0 0 2px var(--gold); }
+
+  .guess-row{ display:flex; gap:12px; margin-top:28px; }
+  .guess-btn{ background:transparent; border:1px solid var(--line); color:var(--ivory); padding:12px 22px; border-radius:4px;
+    font-family:'Quicksand'; font-size:13px; letter-spacing:0.12em; text-transform:uppercase; cursor:pointer; transition:.25s; }
+  .guess-btn:hover:not(:disabled){ border-color:var(--gold); color:var(--gold); }
+  .guess-btn:disabled{ opacity:0.25; cursor:default; }
+  .guess-btn.same{ border-color:var(--lavender-glow); }
+
+  .narrator{ font-style:italic; color:var(--ivory-dim); font-size:14.5px; min-height:20px; margin-bottom:20px; max-width:560px; }
+  .narrator b{ color:var(--gold); font-weight:500; font-style:normal;}
+
+  .crowd{ margin-top:24px; display:flex; flex-direction:column; align-items:center; gap:8px; min-height:30px; }
+  .crowd-bar{ width:200px; height:4px; border-radius:4px; background:var(--line); overflow:hidden; }
+  .crowd-fill{ height:100%; width:0%; background:linear-gradient(90deg, var(--sage), var(--gold)); transition: width 1s ease; }
+  .crowd-label{ font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:var(--ivory-dim); opacity:0; transition:opacity .4s; }
+  .crowd-label.show{ opacity:1; }
+
+  .timer{ font-family:'Cinzel'; font-size:32px; color:var(--gold); margin-bottom:12px; }
+
+  .continue-wrap{ margin-top:26px; min-height:44px; display:flex; align-items:center; justify-content:center; }
+
+  /* ---------- MC bar ---------- */
+  .mc-bar{ margin-top:18px; border:1px solid var(--line); border-radius:8px; padding:12px 16px; display:flex; align-items:center; gap:12px;
+    background: linear-gradient(180deg, rgba(217,192,139,0.05), transparent); }
+  .mc-avatar{ width:34px; height:34px; border-radius:50%; border:1px solid var(--gold); display:flex; align-items:center; justify-content:center; color:var(--gold); font-size:15px; flex:none; }
+  .mc-text{ text-align:left; }
+  .mc-name{ font-size:10px; letter-spacing:0.18em; text-transform:uppercase; color:var(--gold); }
+  .mc-line{ font-size:13.5px; color:var(--ivory); font-style:italic; margin-top:2px; min-height:18px; }
+
+  /* ---------- Round intro overlay ---------- */
+  .round-intro{ position:fixed; inset:0; background:rgba(6,13,17,0.92); backdrop-filter:blur(4px);
+    display:flex; align-items:center; justify-content:center; flex-direction:column; z-index:50; animation: fadeUp .5s ease both; padding:20px; text-align:center;}
+  .round-intro h2{ font-size:40px; margin:0; color:var(--ivory); }
+  .round-intro p{ max-width:460px; color:var(--ivory-dim); margin-top:14px; line-height:1.7; font-size:14px;}
+
+  /* ---------- Global floating controls ---------- */
+  #globalControls{ position:fixed; bottom:16px; right:18px; display:flex; gap:8px; align-items:center; z-index:70; }
+  .gc-btn{ background:var(--ink-2); border:1px solid var(--line); color:var(--ivory-dim); font-size:11px; letter-spacing:0.08em;
+    padding:8px 12px; border-radius:20px; cursor:pointer; transition:.2s; }
+  .gc-btn:hover{ border-color:var(--gold); color:var(--gold); }
+
+  /* ---------- Results ---------- */
+  .results{ text-align:center; padding:26px 10px; }
+  .winner{ font-size:48px; margin:16px 0 6px; } .winner.sage{ color:var(--sage); } .winner.lav{ color:var(--lavender); }
+  .final-scores{ display:flex; justify-content:center; gap:60px; margin-top:22px; }
+  .final-scores div .n{ font-family:'Cinzel'; font-size:36px; }
+  .breakdown{ margin-top:30px; text-align:left; max-width:520px; margin-left:auto; margin-right:auto; font-size:13px; color:var(--ivory-dim); border-top:1px solid var(--line); padding-top:14px; }
+  .breakdown div{ display:flex; justify-content:space-between; padding:5px 0; }
+
+  ::selection{ background:var(--sage-glow); }
+  @media (max-width:640px){ .teams-grid{ grid-template-columns:1fr; } .vs{ padding-top:0; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ================= SETTINGS ================= */
+const SETTINGS = { sound:true, voice:true, pace:'normal' };
+const PACE_MS = { normal: 1900, quick: 550 };
+function paceDelay(){ return wait(PACE_MS[SETTINGS.pace]); }
+
+/* ================= DATA ================= */
+const RANKS = [
+  {v:2,l:'2'},{v:3,l:'3'},{v:4,l:'4'},{v:5,l:'5'},{v:6,l:'6'},{v:7,l:'7'},
+  {v:8,l:'8'},{v:9,l:'9'},{v:10,l:'10'},{v:11,l:'J'},{v:12,l:'Q'},{v:13,l:'K'},{v:14,l:'A'}
+];
+const SUITS = [{s:'♠',c:'black'},{s:'♥',c:'red'},{s:'♦',c:'red'},{s:'♣',c:'black'}];
+const NAMES_SAGE = ['Wren','Aster','Bodhi'];
+const NAMES_LAV = ['Marisol','Kai','Iris'];
+const MC_NAME = 'Vale';
+
+function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
+function buildDeck(){ const d=[]; for(const r of RANKS) for(const s of SUITS) d.push({v:r.v,l:r.l,s:s.s,c:s.c}); return shuffle(d); }
+function buildQueenSet(size){
+  const target = {l:'Q', s:'♠', c:'black', isTarget:true};
+  const pool3 = [{l:'Q',s:'♦',c:'red'},{l:'Q',s:'♥',c:'red'}];
+  const pool6 = [{l:'Q',s:'♦',c:'red'},{l:'Q',s:'♥',c:'red'},{l:'Q',s:'♣',c:'black'},
+    {l:'JOKER',s:'★',c:'gold',joker:true},{l:'JOKER',s:'★',c:'gold',joker:true}];
+  const decoys = size===3 ? pool3 : pool6;
+  return shuffle([target, ...decoys]);
+}
+
+const ROUNDS = [
+  {key:'call', label:'The Call', title:'The Call', desc:"Nine cards, one at a time. Higher, Lower, or Same — call it before the next one falls."},
+  {key:'hunt', label:'The Hunt', title:'The Hunt', desc:'A rank is called. Six cards wait, face down. Find it, and the next target is named at once — a chain of instinct.'},
+  {key:'find3', label:'Draw of Three', title:'The Draw of Three', desc:'Three queens, face down — spades, hearts, diamonds. Only one is real. No peeking. Trust the pull.'},
+  {key:'duel', label:'One-on-One', title:'The Showdown', desc:"Your top scorer stands alone against theirs. Sudden death, High or Low. First to three takes the bonus."},
+  {key:'find6', label:'Draw of Six · Master', title:'The Draw of Six: Master Level', desc:'Six face down: every queen in the deck, and two jokers thrown in to muddy the read. Find the Spade.'},
+  {key:'fast', label:'The Quickening', title:'The Quickening', desc:'Twenty seconds. Your hottest streak, unleashed. Every correct call compounds the last.'},
+  {key:'results', label:'Results', title:'Results', desc:''}
+];
+
+const POINTS = { find3:15, find6:35, correct:10, same:25, streakStep:5, huntBase:15, huntStep:5, duelBonus:50, fastBase:8 };
+
+/* ================= MC LINES ================= */
+const MC_LINES = {
+  welcome: [
+    ()=>`Welcome to the table. I'm ${MC_NAME}. Let's see what the cards remember tonight.`,
+    ()=>`Settle in. Breathe out. The deck is listening.`,
+  ],
+  roundStart: [
+    (r)=>`Alright — ${r.title}. Eyes soft, minds quiet.`,
+    (r)=>`Here we go: ${r.title}. No shortcuts, just instinct.`,
+  ],
+  turnPromptHuman: [
+    (p)=>`Your call, ${p.name}. Take your time — but not too much time.`,
+    (p)=>`All yours, ${p.name}. What's it telling you?`,
+    (p)=>`Alright ${p.name}, the table's quiet. It's your read.`,
+  ],
+  turnPromptCpu: [
+    (p)=>`${p.name} steps up.`,
+    (p)=>`Let's see what ${p.name} feels here.`,
+    (p)=>`${p.name}'s turn. Watch this.`,
+  ],
+  correct: [
+    (p)=>`Oh, ${p.name} felt that one coming.`,
+    (p)=>`Correct — ${p.name} is not to be messed with tonight.`,
+    (p)=>`That's a clean read from ${p.name}.`,
+    (p)=>`${p.name} just made that look easy.`,
+  ],
+  correctStreak: [
+    (p)=>`${p.name} is on FIRE — that's ${p.streak} in a row.`,
+    (p)=>`Somebody get ${p.name} a crown. Streak of ${p.streak}.`,
+  ],
+  wrong: [
+    (p)=>`Ooh, so close — ${p.name} will shake that one off.`,
+    (p)=>`Not this time. The deck keeps its secrets from ${p.name}.`,
+    (p)=>`${p.name} guessed with the heart, not the head. Happens to the best.`,
+  ],
+  duelPoint: [
+    (p)=>`${p.name} draws first blood in the Showdown.`,
+    (p)=>`Point to ${p.name}. The tension is delicious.`,
+  ],
+  huntFound: [
+    (p)=>`Found it! ${p.name} chains right into the next hunt.`,
+  ],
+  transition: [
+    (r)=>`That's a wrap on that round. On to ${r.title}.`,
+    (r)=>`Deck's reset. Next up — ${r.title}.`,
+  ],
+  results: [
+    (w)=> w ? `${w.name} takes the tournament. Give it up.` : `A dead-even tie. The deck refuses to choose.`,
+  ],
+  filler: [
+    ()=>`This crowd is unusually calm. I respect it.`,
+    ()=>`No pressure. Okay, a little pressure.`,
+    ()=>`I've hosted a hundred of these. Never gets old.`,
+  ]
+};
+function pickLine(pool, ...args){ const fn = pool[Math.floor(Math.random()*pool.length)]; return fn(...args); }
+
+const NPC_BARKS = ['Hmm...','I feel it...','Wait...','This one...','Okay...','Trust it.','Here goes.','Steady...','Mm.','...yes.'];
+
+/* ================= AUDIO ================= */
+const AudioFX = {
+  ctx:null,
+  ensure(){ if(!this.ctx){ try{ this.ctx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return this.ctx; },
+  tone(freq, dur, type='sine', vol=0.14){
+    if(!SETTINGS.sound) return; const ctx=this.ensure(); if(!ctx) return;
+    const o=ctx.createOscillator(); const g=ctx.createGain();
+    o.type=type; o.frequency.value=freq; g.gain.value=vol;
+    o.connect(g); g.connect(ctx.destination);
+    const t=ctx.currentTime;
+    g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.001, t+dur);
+    o.start(t); o.stop(t+dur);
+  },
+  flip(){ this.tone(1100,0.05,'square',0.03); },
+  correct(){ this.tone(660,0.12,'sine',0.13); setTimeout(()=>this.tone(880,0.18,'sine',0.13),90); },
+  wrong(){ this.tone(190,0.35,'sawtooth',0.07); },
+  swell(strength){
+    if(!SETTINGS.sound) return; const ctx=this.ensure(); if(!ctx) return;
+    const bufSize = ctx.sampleRate * 0.8;
+    const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for(let i=0;i<bufSize;i++) data[i] = (Math.random()*2-1) * (1-i/bufSize);
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const filt = ctx.createBiquadFilter(); filt.type='bandpass'; filt.frequency.value = 500 + strength*8;
+    const g = ctx.createGain(); g.gain.value = 0.05 + (strength/100)*0.08;
+    src.connect(filt); filt.connect(g); g.connect(ctx.destination);
+    src.start();
+  },
+  chime(){ this.tone(1046,0.5,'sine',0.09); setTimeout(()=>this.tone(1318,0.6,'sine',0.08),150); }
+};
+
+function mcSpeak(text){
+  showMcLine(text);
+  if(SETTINGS.voice && window.speechSynthesis){
+    try{
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = 1.03; u.pitch = 1.0; u.volume = 0.9;
+      speechSynthesis.speak(u);
+    }catch(e){}
+  }
+}
+function showMcLine(text){
+  const line = document.getElementById('mcLine');
+  if(line) line.textContent = text;
+}
+function npcBark(chipSelector){
+  const chip = document.querySelector(chipSelector);
+  if(!chip) return;
+  const old = chip.querySelector('.bark'); if(old) old.remove();
+  const b = document.createElement('div'); b.className='bark';
+  b.textContent = NPC_BARKS[Math.floor(Math.random()*NPC_BARKS.length)];
+  chip.appendChild(b);
+  setTimeout(()=>{ b.remove(); }, 1400);
+}
+
+/* ================= ADVANCE-SAFETY ================= */
+let _pending = null;
+let _showAborted = false;
+let _paused = false;
+let _pauseResolve = null;
+let _pausePromise = null;
+function armPending(resolve, fallback){ _pending = {resolve, fallback}; }
+function disarmPending(){ _pending=null; }
+function forceAdvance(){
+  if(_pending){ const r=_pending.resolve; disarmPending(); r(_pending?_pending.fallback:undefined); }
+}
+
+function pauseGame(){
+  if(_paused || _showAborted || !S) return;
+  _paused = true;
+  _pausePromise = new Promise(res=>{ _pauseResolve = res; });
+  showPauseOverlay();
+  if(window.speechSynthesis) try{ speechSynthesis.pause(); }catch(e){}
+  const b = document.getElementById('gcPause'); if(b) b.textContent = '⏸ Paused';
+}
+function resumeGame(){
+  if(!_paused) return;
+  _paused = false;
+  hidePauseOverlay();
+  if(window.speechSynthesis) try{ speechSynthesis.resume(); }catch(e){}
+  const b = document.getElementById('gcPause'); if(b) b.textContent = '⏸ Pause';
+  if(_pauseResolve){ const r=_pauseResolve; _pauseResolve=null; r(); }
+}
+function releasePauseGate(){
+  // used on quit so any suspended checkpoint() call can unblock and see the abort flag
+  if(_pauseResolve){ const r=_pauseResolve; _pauseResolve=null; r(); }
+}
+async function waitWhilePaused(){
+  while(_paused && !_showAborted){
+    await _pausePromise;
+  }
+}
+/* combined pause + abort checkpoint: awaits while paused, returns true if the show was quit */
+async function checkpoint(){
+  await waitWhilePaused();
+  return _showAborted;
+}
+function showPauseOverlay(){
+  if(document.getElementById('pauseOverlay')) return;
+  const ov = el(`
+  <div class="round-intro" id="pauseOverlay" style="z-index:65;">
+    <div class="eyebrow">Show Paused</div>
+    <h2>Paused</h2>
+    <p>Take your time. Nobody's watching the clock — timers and the deck pick up right where they left off.</p>
+    <button class="cta" id="resumeBtn" style="margin-top:20px;">▶ Resume</button>
+  </div>`);
+  document.body.appendChild(ov);
+  $('#resumeBtn').onclick = ()=> resumeGame();
+}
+function hidePauseOverlay(){ const o=document.getElementById('pauseOverlay'); if(o) o.remove(); }
+
+function quitConfirmModal(){
+  const veil = el(`
+  <div class="modal-veil">
+    <div class="modal" style="text-align:center;">
+      <h3>Quit to Main Menu?</h3>
+      <div class="sub">This ends the current show — scores won't be saved.</div>
+      <div class="intro-btns" style="margin-top:6px;">
+        <button class="cta small" id="qYes">Quit Show</button>
+        <button class="ghost small" id="qNo">Keep Playing</button>
+      </div>
+    </div>
+  </div>`);
+  document.body.appendChild(veil);
+  $('#qYes').onclick = ()=>{
+    veil.remove();
+    _showAborted = true;
+    _paused = false;
+    hidePauseOverlay();
+    releasePauseGate();
+    forceAdvance();
+    if(window.speechSynthesis) try{ speechSynthesis.cancel(); }catch(e){}
+    removeGlobalControls();
+    screenIntro();
+  };
+  $('#qNo').onclick = ()=> veil.remove();
+}
+
+/* ================= STATE ================= */
+let S = null;
+function freshState(humanSeats){
+  // humanSeats: array of {team:'A'|'B', idx:number, name:string}
+  const mk = (names)=>names.map((n,i)=>({ name:n, isHuman:false, score:0, streak:0, bestStreak:0 }));
+  const teamA = { key:'A', name:'Team Sage', cls:'sage', players: mk(NAMES_SAGE), score:0 };
+  const teamB = { key:'B', name:'Team Lavender', cls:'lav', players: mk(NAMES_LAV), score:0 };
+  (humanSeats||[]).forEach(seat=>{
+    const t = seat.team==='A' ? teamA : teamB;
+    t.players[seat.idx].isHuman = true;
+    t.players[seat.idx].name = (seat.name && seat.name.trim()) ? seat.name.trim() : 'You';
+  });
+  return { teamA, teamB, deck: buildDeck(), roundIdx:0, log:[] };
+}
+
+/* ================= UTIL ================= */
+const wait = ms => new Promise(res=>setTimeout(res, ms));
+const $ = sel => document.querySelector(sel);
+function el(html){ const t=document.createElement('template'); t.innerHTML=html.trim(); return t.content.firstChild; }
+function cmp(prev, next){ if(next.v>prev.v) return 'H'; if(next.v<prev.v) return 'L'; return 'S'; }
+function cpuGuessHL(prevCard, deckRemaining){
+  let higher=0, lower=0, same=0;
+  for(const c of deckRemaining){ if(c.v>prevCard.v) higher++; else if(c.v<prevCard.v) lower++; else same++; }
+  const total = Math.max(1, higher+lower+same);
+  const pH = higher/total, pL = lower/total, pS = same/total;
+  if(Math.random() < 0.12){ const opts=['H','L','S']; return opts[Math.floor(Math.random()*3)]; }
+  if(pS > 0.16 && pS >= pH*0.7 && pS >= pL*0.7 && Math.random()<0.3) return 'S';
+  return pH >= pL ? 'H' : 'L';
+}
+function guessLabel(g){ return g==='H'?'Higher':g==='L'?'Lower':'Same'; }
+
+/* ================= RENDER SHELL ================= */
+function render(html){ $('#app').innerHTML=''; $('#app').appendChild(el(html)); }
+
+function ensureGlobalControls(){
+  if(document.getElementById('globalControls')) return;
+  const gc = el(`
+    <div id="globalControls">
+      <button class="gc-btn" id="gcMute">${SETTINGS.sound?'🔊':'🔇'}</button>
+      <button class="gc-btn" id="gcSettings">⚙ Settings</button>
+      <button class="gc-btn" id="gcPause">⏸ Pause</button>
+      <button class="gc-btn" id="gcSkip">Skip ▸</button>
+      <button class="gc-btn" id="gcQuit">✕ Quit</button>
+    </div>`);
+  document.body.appendChild(gc);
+  $('#gcMute').onclick = ()=>{ SETTINGS.sound = !SETTINGS.sound; SETTINGS.voice = SETTINGS.sound; $('#gcMute').textContent = SETTINGS.sound?'🔊':'🔇'; };
+  $('#gcSettings').onclick = ()=> openSettingsModal(false);
+  $('#gcPause').onclick = ()=> { if(_paused) resumeGame(); else pauseGame(); };
+  $('#gcSkip').onclick = ()=> forceAdvance();
+  $('#gcQuit').onclick = ()=> quitConfirmModal();
+}
+function removeGlobalControls(){ const g=document.getElementById('globalControls'); if(g) g.remove(); }
+
+/* ================= SETTINGS MODAL ================= */
+function openSettingsModal(isFromTitle, onClose){
+  const veil = el(`
+  <div class="modal-veil">
+    <div class="modal">
+      <h3>Settings</h3>
+      <div class="sub">Adjust before or during the show.</div>
+
+      <div class="set-row">
+        <div><div class="set-label">Sound effects</div><div class="set-desc">Chimes, flips, crowd swells.</div></div>
+        <div class="toggle ${SETTINGS.sound?'on':''}" id="sSound"><div class="knob"></div></div>
+      </div>
+      <div class="set-row">
+        <div><div class="set-label">Host voice</div><div class="set-desc">${MC_NAME} speaks aloud, not just captions.</div></div>
+        <div class="toggle ${SETTINGS.voice?'on':''}" id="sVoice"><div class="knob"></div></div>
+      </div>
+      <div class="set-row">
+        <div><div class="set-label">Show pace</div><div class="set-desc">Normal reads like a broadcast. Quick sim speeds up CPU-only beats.</div></div>
+        <div class="seg" id="sPace">
+          <button data-v="normal" class="${SETTINGS.pace==='normal'?'on':''}">Normal</button>
+          <button data-v="quick" class="${SETTINGS.pace==='quick'?'on':''}">Quick Sim</button>
+        </div>
+      </div>
+
+      <button class="cta modal-close" id="sClose">${isFromTitle?'Continue':'Back to Show'}</button>
+    </div>
+  </div>`);
+  document.body.appendChild(veil);
+  $('#sSound').onclick = ()=>{ SETTINGS.sound=!SETTINGS.sound; $('#sSound').classList.toggle('on',SETTINGS.sound); const m=document.getElementById('gcMute'); if(m) m.textContent = SETTINGS.sound?'🔊':'🔇'; };
+  $('#sVoice').onclick = ()=>{ SETTINGS.voice=!SETTINGS.voice; $('#sVoice').classList.toggle('on',SETTINGS.voice); };
+  document.querySelectorAll('#sPace button').forEach(b=>{
+    b.onclick = ()=>{ SETTINGS.pace=b.dataset.v; document.querySelectorAll('#sPace button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); };
+  });
+  $('#sClose').onclick = ()=>{ veil.remove(); if(onClose) onClose(); };
+}
+
+/* ================= SCREEN: INTRO ================= */
+function screenIntro(){
+  removeGlobalControls();
+  render(`
+  <div class="screen intro">
+    <div class="ring-orbit">
+      <svg viewBox="0 0 220 220">
+        <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#7ee8dc"/><stop offset="100%" stop-color="#f0d78c"/>
+        </linearGradient></defs>
+        <circle class="track" cx="110" cy="110" r="95"/>
+        <circle class="spin" cx="110" cy="110" r="95"/>
+      </svg>
+      <div class="card-glyph">♠ ♥ ♦ ♣</div>
+    </div>
+    <div class="eyebrow">Tournament Edition</div>
+    <h1 class="title-word">ASCENSION</h1>
+    <div class="title-sub">Trust the Deal</div>
+    <p class="intro-copy">Two crews of three, one shared deck, and nothing but instinct between them. Five rounds. Find the Queen, chain the Hunt, survive the Showdown, and outlast the Quickening. Read the room only after you call.</p>
+    <div class="intro-btns">
+      <button class="cta" id="beginBtn">Enter the Tournament</button>
+      <button class="ghost" id="settingsBtn">⚙ Settings</button>
+    </div>
+  </div>
+  `);
+  $('#beginBtn').onclick = ()=> screenTeamSelect();
+  $('#settingsBtn').onclick = ()=> openSettingsModal(true);
+}
+
+/* ================= SCREEN: TEAM SELECT ================= */
+function screenTeamSelect(){
+  let mode = 'cpu'; // 'cpu' | 'human_cpu' | 'human_human'
+  let humanSeats = []; // {team, idx, name}
+  const maxFor = m => m==='cpu' ? 0 : m==='human_cpu' ? 1 : 2;
+
+  function isHuman(team, idx){ return humanSeats.some(s=>s.team===team && s.idx===idx); }
+  function seatOf(team, idx){ return humanSeats.find(s=>s.team===team && s.idx===idx); }
+
+  function setMode(m){
+    mode = m;
+    const max = maxFor(m);
+    if(humanSeats.length > max) humanSeats = humanSeats.slice(0, max);
+    renderAll();
+  }
+
+  function toggleSeat(team, idx){
+    const max = maxFor(mode);
+    if(max===0) return;
+    if(isHuman(team, idx)){
+      humanSeats = humanSeats.filter(s=>!(s.team===team && s.idx===idx));
+    } else {
+      if(humanSeats.length >= max) return;
+      const defaultName = mode==='human_human' ? `Player ${humanSeats.length+1}` : 'You';
+      humanSeats.push({ team, idx, name: defaultName });
+    }
+    renderAll();
+  }
+
+  function renderAll(){
+    // mode buttons
+    document.querySelectorAll('#modeSeg button').forEach(b=> b.classList.toggle('on', b.dataset.m===mode));
+
+    const hint = mode==='cpu' ? "Sit back — two full CPU crews play it out. Great for testing the show or just watching."
+      : mode==='human_cpu' ? "Pick your seat below and you'll play alongside two CPU teammates against a full CPU team."
+      : (()=>{
+          if(humanSeats.length<2) return "Pick two seats — same team to play co-op, opposing teams to go head-to-head.";
+          const same = humanSeats[0].team===humanSeats[1].team;
+          return same ? "Co-op locked in — you and your friend share Team " + (humanSeats[0].team==='A'?'Sage':'Lavender') + "." : "Head-to-head locked in — opposing teams.";
+        })();
+    $('#modeHint').textContent = hint;
+
+    const max = maxFor(mode);
+    function seatRow(team, i, defaultName){
+      const h = isHuman(team, i);
+      const seat = h ? seatOf(team, i) : null;
+      const canSit = !h && humanSeats.length < max;
+      const tagLabel = h ? 'remove' : (canSit ? 'sit here' : '');
+      return `<div class="seat ${h?'human':''}">
+        <span class="seat-dot"></span>
+        ${h
+          ? `<input class="seat-name-input" data-team="${team}" data-idx="${i}" value="${seat.name.replace(/"/g,'&quot;')}" maxlength="14" placeholder="Name">`
+          : `<span class="seat-name">${defaultName}</span>`}
+        ${max>0 ? `<span class="seat-tag ${(!h && !canSit)?'disabled':''}" data-team="${team}" data-idx="${i}">${tagLabel}</span>` : ''}
+      </div>`;
+    }
+    $('#seatsA').innerHTML = NAMES_SAGE.map((n,i)=> seatRow('A', i, n)).join('');
+    $('#seatsB').innerHTML = NAMES_LAV.map((n,i)=> seatRow('B', i, n)).join('');
+
+    document.querySelectorAll('.seat-tag:not(.disabled)').forEach(tag=>{
+      tag.onclick = ()=> toggleSeat(tag.dataset.team, parseInt(tag.dataset.idx));
+    });
+    document.querySelectorAll('.seat-name-input').forEach(inp=>{
+      inp.oninput = ()=>{
+        const seat = seatOf(inp.dataset.team, parseInt(inp.dataset.idx));
+        if(seat) seat.name = inp.value;
+      };
+    });
+
+    const ready = humanSeats.length === max;
+    $('#startShow').disabled = !ready;
+    $('#startShow').textContent = ready ? 'Begin the Show' : (max===0 ? 'Begin the Show' : `Choose ${max - humanSeats.length} more seat${max-humanSeats.length===1?'':'s'}`);
+  }
+
+  render(`
+  <div class="screen teams-wrap">
+    <div class="eyebrow">Tonight's Lineup</div>
+    <h2 style="font-size:28px;margin:6px 0 0;">Two crews. One deck.</h2>
+
+    <div class="mode-row">
+      <div class="seg" id="modeSeg">
+        <button data-m="cpu">CPU vs CPU</button>
+        <button data-m="human_cpu">Human vs CPU</button>
+        <button data-m="human_human">Human vs Human</button>
+      </div>
+    </div>
+    <p class="mode-hint" id="modeHint"></p>
+
+    <div class="teams-grid">
+      <div class="team-card sage"><h3 class="team-name">Team Sage</h3><div id="seatsA"></div></div>
+      <div class="vs">vs</div>
+      <div class="team-card lav"><h3 class="team-name">Team Lavender</h3><div id="seatsB"></div></div>
+    </div>
+    <div class="intro-btns">
+      <button class="cta" id="startShow">Begin the Show</button>
+      <button class="ghost" id="backBtn">Back</button>
+    </div>
+  </div>
+  `);
+
+  document.querySelectorAll('#modeSeg button').forEach(b=>{ b.onclick = ()=> setMode(b.dataset.m); });
+  renderAll();
+
+  $('#startShow').onclick = ()=>{
+    const max = maxFor(mode);
+    if(humanSeats.length !== max) return;
+    S = freshState(humanSeats);
+    ensureGlobalControls();
+    runShow();
+  };
+  $('#backBtn').onclick = ()=> screenIntro();
+}
+
+/* ================= SHOW SCAFFOLD ================= */
+function roundTrackHtml(){
+  return ROUNDS.filter(r=>r.key!=='results').map((r,i)=>{
+    let cls=''; if(i<S.roundIdx) cls='done'; else if(i===S.roundIdx) cls='active';
+    return `<div class="rt-item ${cls}">${r.label}</div>`;
+  }).join('');
+}
+function scoreboardHtml(){
+  const a=S.teamA, b=S.teamB;
+  const rosterA = a.players.map((p,i)=>`<span class="mini ${p===S._active?'active':''} ${p.isHuman?'human':''}" id="chipA${i}">${p.name}${p.streak>1?`<span class="streak">🔥${p.streak}</span>`:''}</span>`).join('');
+  const rosterB = b.players.map((p,i)=>`<span class="mini ${p===S._active?'active':''} ${p.isHuman?'human':''}" id="chipB${i}">${p.name}${p.streak>1?`<span class="streak">🔥${p.streak}</span>`:''}</span>`).join('');
+  return `
+  <div class="scoreboard">
+    <div class="sb-team left"><div class="sb-name">${a.name}</div><div class="sb-score" style="color:var(--sage)">${a.score}</div><div class="roster">${rosterA}</div></div>
+    <div class="sb-mid">ASCENSION</div>
+    <div class="sb-team right"><div class="sb-name">${b.name}</div><div class="sb-score" style="color:var(--lavender)">${b.score}</div><div class="roster">${rosterB}</div></div>
+  </div>`;
+}
+function mcBarHtml(initialLine){
+  return `<div class="mc-bar"><div class="mc-avatar">✦</div><div class="mc-text"><div class="mc-name">Host — ${MC_NAME}</div><div class="mc-line" id="mcLine">${initialLine||''}</div></div></div>`;
+}
+function shellHtml(stageInner){
+  return `
+  <div class="screen show">
+    <div class="round-track">${roundTrackHtml()}</div>
+    ${scoreboardHtml()}
+    <div class="stage" id="stage">${stageInner}</div>
+    ${mcBarHtml()}
+  </div>`;
+}
+function chipSelectorFor(team, player){
+  const idx = team.players.indexOf(player);
+  return `#chip${team.key}${idx}`;
+}
+
+function cardHtml(card, faceDown){
+  if(faceDown) return `<div class="playing-card back"></div>`;
+  const cls = card.joker ? 'gold' : card.c;
+  const label = card.joker ? 'JOKER' : card.l;
+  return `<div class="playing-card ${cls} flipped"><div class="rank" style="${card.joker?'font-size:20px':''}">${label}</div><div class="suit">${card.s}</div></div>`;
+}
+async function showCrowd(strength, label){
+  const bar=$('#crowdFill'); const lab=$('#crowdLabel'); if(!bar) return;
+  AudioFX.swell(strength);
+  await wait(120);
+  bar.style.width = strength+'%'; lab.textContent = label; lab.classList.add('show');
+  await wait(800);
+}
+function crowdBlockHtml(){ return `<div class="crowd"><div class="crowd-bar"><div class="crowd-fill" id="crowdFill"></div></div><div class="crowd-label" id="crowdLabel"></div></div>`; }
+
+async function roundIntro(round){
+  mcSpeak(pickLine(MC_LINES.roundStart, round));
+  const overlay = el(`<div class="round-intro"><div class="eyebrow">Round ${ROUNDS.findIndex(r=>r.key===round.key)+1} of 5</div><h2>${round.title}</h2><p>${round.desc}</p></div>`);
+  document.body.appendChild(overlay);
+  await new Promise(res=>{
+    armPending(res, true);
+    setTimeout(()=>{ if(_pending){ disarmPending(); res(true); } }, 2600);
+  });
+  overlay.remove();
+}
+
+/* continue gate: if requiresClick -> wait for explicit MC "Continue" button; else auto-pace */
+async function continueGate(requiresClick, lineHint){
+  const stage = $('#stage');
+  if(!stage) return;
+  const wrap = document.createElement('div');
+  wrap.className = 'continue-wrap';
+  if(requiresClick){
+    wrap.innerHTML = `<button class="cta small" id="continueBtn">Continue ▸</button>`;
+    stage.appendChild(wrap);
+    await new Promise(res=>{
+      armPending(res, true);
+      $('#continueBtn').onclick = ()=>{ if(_pending){ disarmPending(); res(true); } };
+    });
+    wrap.remove();
+  } else {
+    await new Promise(res=>{
+      armPending(res, true);
+      paceDelay().then(()=>{ if(_pending){ disarmPending(); res(true); } });
+    });
+  }
+}
+
+/* ================= ROUND 1 & 2: FIND THE QUEEN ================= */
+async function runFindQueenRound(round, cardCount, pts){
+  await roundIntro(round);
+  if(await checkpoint()) return;
+  const teams = [S.teamA, S.teamB];
+  for(const team of teams){
+    for(const player of team.players){
+      if(await checkpoint()) return;
+      S._active = player;
+      const cards = buildQueenSet(cardCount);
+      const slotsHtml = cards.map((c,i)=>`<div class="qslot" data-i="${i}">?</div>`).join('');
+      render(shellHtml(`
+        <div class="narrator" id="narr">${cardCount} queens settle onto the table, face down.</div>
+        <div class="card-row" id="cardRow" style="gap:14px;">${slotsHtml}</div>
+        ${crowdBlockHtml()}
+      `));
+      mcSpeak(pickLine(player.isHuman ? MC_LINES.turnPromptHuman : MC_LINES.turnPromptCpu, player));
+      AudioFX.flip();
+      await wait(400);
+
+      let chosenIdx;
+      if(player.isHuman){
+        chosenIdx = await new Promise(res=>{
+          armPending(res, Math.floor(Math.random()*cardCount));
+          document.querySelectorAll('.qslot').forEach(el=>{
+            el.onclick = ()=>{ if(_pending){ disarmPending(); res(parseInt(el.dataset.i)); } };
+          });
+        });
+      } else {
+        npcBark(chipSelectorFor(team, player));
+        await paceDelay();
+        chosenIdx = Math.floor(Math.random()*cardCount);
+      }
+      if(await checkpoint()) return;
+
+      document.querySelectorAll('.qslot').forEach((el,i)=>{
+        el.classList.add('locked');
+        if(i===chosenIdx) el.classList.add('chosen');
+        const c = cards[i];
+        const cls = c.joker ? 'gold' : c.c;
+        const label = c.joker ? 'JK' : c.l+c.s;
+        setTimeout(()=>{ el.classList.add('revealed', cls); el.innerHTML = c.joker ? `<span class="rank">JK</span>` : `<span class="rank">${c.l}</span><span class="suit">${c.s}</span>`; }, 120*i);
+      });
+      AudioFX.flip();
+      await wait(120*cardCount + 250);
+      if(await checkpoint()) return;
+
+      const correct = cards[chosenIdx].isTarget;
+      const p = applyResult(team, player, correct, 'q', pts);
+      correct ? AudioFX.correct() : AudioFX.wrong();
+      $('#narr').innerHTML = correct ? `<b>Found it.</b> ${player.name} spots the Queen of Spades. +${p}` : `Not this deal — the Spade was hiding elsewhere.`;
+      mcSpeak(pickLine(correct ? (player.streak>=3?MC_LINES.correctStreak:MC_LINES.correct) : MC_LINES.wrong, player));
+      await showCrowd(correct?70:25, correct?'a soft ripple':'a knowing sigh');
+      await continueGate(player.isHuman);
+      if(await checkpoint()) return;
+    }
+  }
+}
+
+function applyResult(team, player, correct, kind, pointsIfCorrect){
+  let pts=0;
+  if(correct){
+    player.streak++; if(player.streak>player.bestStreak) player.bestStreak=player.streak;
+    pts = pointsIfCorrect + (player.streak>1 ? POINTS.streakStep*(player.streak-1) : 0);
+  } else { player.streak=0; pts=0; }
+  player.score += pts; team.score += pts;
+  return pts;
+}
+
+/* ================= ROUND 3: THE CALL (High / Low / Same) ================= */
+async function runCallRound(round){
+  await roundIntro(round);
+  if(await checkpoint()) return;
+  if(S.deck.length < 30) S.deck = buildDeck();
+  const cardsPerSeq = 4; // 3 guesses per sequence, 3 players per team = 9 plays per team
+  for(const team of [S.teamA, S.teamB]){
+    for(const player of team.players){
+      if(await checkpoint()) return;
+      S._active = player;
+      let prev = S.deck.pop();
+      render(shellHtml(`
+        <div class="narrator" id="narr"><b>${player.name}</b> opens the sequence.</div>
+        <div class="card-row" id="cardRow">${cardHtml(prev,false)}</div>
+        ${crowdBlockHtml()}
+      `));
+      mcSpeak(pickLine(player.isHuman ? MC_LINES.turnPromptHuman : MC_LINES.turnPromptCpu, player));
+      await wait(400);
+
+      for(let step=1; step<cardsPerSeq; step++){
+        if(await checkpoint()) return;
+        render(shellHtml(`
+          <div class="narrator" id="narr"><b>${player.name}</b> calls it — deck holds ${S.deck.length}.</div>
+          <div class="card-row" id="cardRow">${cardHtml(prev,false)}</div>
+          <div class="guess-row" id="guessRow">
+            <button class="guess-btn" data-g="L">Lower</button>
+            <button class="guess-btn same" data-g="S">Same</button>
+            <button class="guess-btn" data-g="H">Higher</button>
+          </div>
+          ${crowdBlockHtml()}
+        `));
+
+        let guess;
+        if(player.isHuman){
+          guess = await new Promise(res=>{
+            armPending(res, ['H','L','S'][Math.floor(Math.random()*3)]);
+            document.querySelectorAll('.guess-btn').forEach(b=>{
+              b.disabled = false;
+              b.onclick = ()=>{
+                if(_pending){
+                  disarmPending();
+                  document.querySelectorAll('.guess-btn').forEach(x=>{ x.disabled=true; x.onclick=null; });
+                  res(b.dataset.g);
+                }
+              };
+            });
+          });
+        } else {
+          document.querySelectorAll('.guess-btn').forEach(b=>{ b.disabled=true; b.onclick=null; });
+          npcBark(chipSelectorFor(team, player));
+          await paceDelay();
+          guess = cpuGuessHL(prev, S.deck);
+        }
+        if(await checkpoint()) return;
+
+        $('#narr').innerHTML = `<b>${player.name}</b> says <b>${guessLabel(guess)}</b>...`;
+        await wait(350);
+
+        const next = S.deck.pop();
+        $('#cardRow').innerHTML = cardHtml(prev,false) + `<div class="arrow-between">→</div>` + cardHtml(next,false);
+        AudioFX.flip();
+        const actual = cmp(prev, next);
+        const correct = guess===actual;
+        const base = actual==='S' ? POINTS.same : POINTS.correct;
+        const pts = applyResult(team, player, correct, 'call', base);
+        correct ? AudioFX.correct() : AudioFX.wrong();
+        $('#narr').innerHTML = correct ? `<b>Correct.</b> ${player.name} reads it right. +${pts}` : `${player.name} misses — it was ${guessLabel(actual)}.`;
+        mcSpeak(pickLine(correct ? (player.streak>=3?MC_LINES.correctStreak:MC_LINES.correct) : MC_LINES.wrong, player));
+        await showCrowd(correct ? Math.min(100,40+player.streak*15) : 20, correct ? (player.streak>2?'a rising murmur':'a quiet nod') : 'a held breath');
+        prev = next;
+        if(S.deck.length < 2) S.deck = buildDeck();
+        await continueGate(player.isHuman);
+        if(await checkpoint()) return;
+      }
+    }
+  }
+}
+
+/* ================= ROUND 4: THE HUNT ================= */
+async function runHuntRound(round){
+  await roundIntro(round);
+  if(await checkpoint()) return;
+  const boardSize=6;
+  let board=[]; for(let i=0;i<boardSize;i++) board.push(S.deck.pop());
+  let revealed = new Array(boardSize).fill(false);
+  let hunts=0; const teams=[S.teamA,S.teamB]; let ti=0;
+  function remainingIdx(){ return board.map((c,i)=>i).filter(i=>!revealed[i]); }
+
+  while(hunts<4 && remainingIdx().length>1){
+    if(await checkpoint()) return;
+    const team = teams[ti%2]; ti++;
+    const player = team.players[hunts % team.players.length];
+    S._active = player;
+    const avail = remainingIdx();
+    const targetIdx = avail[Math.floor(Math.random()*avail.length)];
+    const target = board[targetIdx];
+
+    render(shellHtml(`
+      <div class="narrator" id="narr">The caller names it: <b>find the ${target.l}</b>.</div>
+      <div class="card-row" id="huntBoard" style="gap:12px;">
+        ${board.map((c,i)=> revealed[i] ? `<div class="qslot revealed locked ${c.c}"><span class="rank">${c.l}</span><span class="suit">${c.s}</span></div>` : `<div class="qslot" data-i="${i}">?</div>`).join('')}
+      </div>
+      ${crowdBlockHtml()}
+    `));
+    mcSpeak(pickLine(player.isHuman ? MC_LINES.turnPromptHuman : MC_LINES.turnPromptCpu, player));
+    await wait(350);
+
+    let chosenIdx;
+    if(player.isHuman){
+      chosenIdx = await new Promise(res=>{
+        const pool = remainingIdx();
+        armPending(res, pool[Math.floor(Math.random()*pool.length)]);
+        document.querySelectorAll('#huntBoard .qslot:not(.revealed)').forEach(c=>{
+          c.onclick = ()=>{ if(_pending){ disarmPending(); res(parseInt(c.dataset.i)); } };
+        });
+      });
+    } else {
+      npcBark(chipSelectorFor(team, player));
+      await paceDelay();
+      const pool = remainingIdx();
+      chosenIdx = pool[Math.floor(Math.random()*pool.length)];
+    }
+    if(await checkpoint()) return;
+
+    const correct = chosenIdx===targetIdx;
+    const card = board[chosenIdx];
+    document.querySelectorAll('#huntBoard .qslot').forEach((c,i)=>{
+      c.classList.add('locked');
+      c.onclick = null;
+      if(i===chosenIdx){ c.classList.add('revealed', card.c); c.innerHTML = `<span class="rank">${card.l}</span><span class="suit">${card.s}</span>`; }
+    });
+    AudioFX.flip();
+    if(correct) revealed[targetIdx]=true;
+    const pts = correct ? applyResult(team, player, true, 'hunt', POINTS.huntBase+hunts*POINTS.huntStep) : applyResult(team, player, false);
+    correct ? AudioFX.correct() : AudioFX.wrong();
+    $('#narr').innerHTML = correct ? `<b>Found it.</b> ${player.name} scores +${pts}.` : `Not this time — ${player.name} turns up the ${card.l}.`;
+    mcSpeak(pickLine(correct?MC_LINES.huntFound:MC_LINES.wrong, player));
+    await showCrowd(correct?70:25, correct?'a soft ripple':'a gentle sigh');
+    if(correct) hunts++;
+    if(remainingIdx().length<=1) { await continueGate(player.isHuman); break; }
+    await continueGate(player.isHuman);
+    if(await checkpoint()) return;
+  }
+}
+
+/* ================= ROUND 4: DUEL ================= */
+async function runDuelRound(round){
+  await roundIntro(round);
+  if(await checkpoint()) return;
+  const repA = [...S.teamA.players].sort((a,b)=>b.score-a.score)[0];
+  const repB = [...S.teamB.players].sort((a,b)=>b.score-a.score)[0];
+  let winsA=0, winsB=0, prev=S.deck.pop(), turn=0;
+
+  while(winsA<3 && winsB<3 && S.deck.length>2){
+    if(await checkpoint()) return;
+    const player = turn%2===0 ? repA : repB;
+    const team = turn%2===0 ? S.teamA : S.teamB;
+    S._active = player;
+    render(shellHtml(`
+      <div class="narrator" id="narr"><b>${repA.name}</b> vs <b>${repB.name}</b> — ${winsA} to ${winsB}. ${player.name} calls it.</div>
+      <div class="card-row" id="cardRow">${cardHtml(prev,false)}</div>
+      <div class="guess-row" id="guessRow"><button class="guess-btn" data-g="L">Lower</button><button class="guess-btn" data-g="H">Higher</button></div>
+      ${crowdBlockHtml()}
+    `));
+    mcSpeak(pickLine(player.isHuman?MC_LINES.turnPromptHuman:MC_LINES.turnPromptCpu, player));
+
+    let guess;
+    if(player.isHuman){
+      guess = await new Promise(res=>{
+        armPending(res, Math.random()<0.5?'H':'L');
+        document.querySelectorAll('.guess-btn').forEach(b=>{ b.disabled=false; b.onclick=()=>{ if(_pending){ disarmPending(); document.querySelectorAll('.guess-btn').forEach(x=>{x.disabled=true; x.onclick=null;}); res(b.dataset.g); } }; });
+      });
+    } else {
+      document.querySelectorAll('.guess-btn').forEach(b=>b.disabled=true);
+      npcBark(chipSelectorFor(team, player));
+      await paceDelay();
+      guess = cpuGuessHL(prev, S.deck);
+      if(guess==='S') guess = Math.random()<0.5?'H':'L';
+    }
+    if(await checkpoint()) return;
+
+    const next = S.deck.pop();
+    $('#cardRow').innerHTML = cardHtml(prev,false)+`<div class="arrow-between">→</div>`+cardHtml(next,false);
+    AudioFX.flip();
+    const actual = cmp(prev, next);
+    const correct = actual!=='S' && guess===actual;
+    if(correct){ if(turn%2===0) winsA++; else winsB++; }
+    correct ? AudioFX.correct() : AudioFX.wrong();
+    $('#narr').innerHTML = correct ? `<b>${player.name} takes the point.</b> ${winsA} — ${winsB}` : `${player.name} misses this one. ${winsA} — ${winsB}`;
+    mcSpeak(pickLine(correct?MC_LINES.duelPoint:MC_LINES.wrong, player));
+    await showCrowd(correct?60:22, correct?'a ripple of approval':'a patient hush');
+    prev = actual==='S' ? S.deck.pop() : next;
+    turn++;
+    await continueGate(repA.isHuman || repB.isHuman);
+    if(await checkpoint()) return;
+  }
+  const bonusTeam = winsA>winsB ? S.teamA : S.teamB;
+  bonusTeam.score += POINTS.duelBonus;
+  render(shellHtml(`<div class="narrator"><b>${bonusTeam.name}</b> wins the Showdown. +${POINTS.duelBonus} team bonus.</div>${crowdBlockHtml()}`));
+  AudioFX.chime();
+  mcSpeak(`${bonusTeam.name} takes the Showdown. That bonus matters.`);
+  await showCrowd(85, 'a warm hum');
+  await continueGate(false);
+  if(await checkpoint()) return;
+}
+
+/* ================= ROUND 5: FAST ROUND ================= */
+async function runFastRound(round){
+  await roundIntro(round);
+  if(await checkpoint()) return;
+  const repA = [...S.teamA.players].sort((a,b)=>b.bestStreak-a.bestStreak)[0];
+  const repB = [...S.teamB.players].sort((a,b)=>b.bestStreak-a.bestStreak)[0];
+  repA.streak=0; repB.streak=0;
+
+  async function runFor(team, player){
+    let prev = S.deck.pop();
+    let timeLeft = 20;
+    render(shellHtml(`
+      <div class="timer" id="timer">${timeLeft}s</div>
+      <div class="narrator" id="narr"><b>${player.name}</b> (${team.name}) — go.</div>
+      <div class="card-row" id="cardRow">${cardHtml(prev,false)}</div>
+      <div class="guess-row" id="guessRow"><button class="guess-btn" data-g="L">Lower</button><button class="guess-btn" data-g="H">Higher</button></div>
+      ${crowdBlockHtml()}
+    `));
+    mcSpeak(`${player.name}, twenty seconds. Go.`);
+    let timerInt = setInterval(()=>{ timeLeft--; const t=$('#timer'); if(t) t.textContent = Math.max(0,timeLeft)+'s'; }, 1000);
+    let endAt = Date.now() + 20000;
+
+    async function fastCheckpoint(){
+      if(_paused){
+        clearInterval(timerInt);
+        const pauseStart = Date.now();
+        await waitWhilePaused();
+        if(_showAborted) return true;
+        endAt += (Date.now() - pauseStart);
+        timerInt = setInterval(()=>{ timeLeft--; const t=$('#timer'); if(t) t.textContent = Math.max(0,timeLeft)+'s'; }, 1000);
+        return false;
+      }
+      return _showAborted;
+    }
+
+    while(Date.now() < endAt && S.deck.length>1){
+      if(await fastCheckpoint()) break;
+      document.querySelectorAll('.guess-btn').forEach(b=>b.disabled=false);
+      let guess;
+      if(player.isHuman){
+        guess = await Promise.race([
+          new Promise(res=>{
+            armPending(res, null);
+            document.querySelectorAll('.guess-btn').forEach(b=>{ b.onclick=()=>{ if(_pending){ disarmPending(); document.querySelectorAll('.guess-btn').forEach(x=>{x.disabled=true; x.onclick=null;}); res(b.dataset.g); } }; });
+          }),
+          wait(Math.max(0,endAt-Date.now())).then(()=>null)
+        ]);
+      } else {
+        guess = await Promise.race([
+          (async()=>{ await wait(600+Math.random()*400); let g=cpuGuessHL(prev,S.deck); if(g==='S') g=Math.random()<0.5?'H':'L'; return g; })(),
+          wait(Math.max(0,endAt-Date.now())).then(()=>null)
+        ]);
+      }
+      if(await fastCheckpoint()) break;
+      if(guess===null) break;
+      const next = S.deck.pop();
+      const actual = cmp(prev, next);
+      const correct = actual!=='S' && guess===actual;
+      const pts = correct ? applyResult(team, player, true, 'fast', POINTS.fastBase) : applyResult(team, player, false);
+      correct ? AudioFX.correct() : AudioFX.wrong();
+      const cr=$('#cardRow'); if(cr) cr.innerHTML = cardHtml(prev,false)+`<div class="arrow-between">→</div>`+cardHtml(next,false);
+      const nrr=$('#narr'); if(nrr) nrr.innerHTML = correct ? `<b>+${pts}</b> — streak ${player.streak}` : `reset`;
+      prev = actual==='S' ? S.deck.pop() : next;
+      await wait(300);
+    }
+    clearInterval(timerInt);
+  }
+  await runFor(S.teamA, repA);
+  if(await checkpoint()) return;
+  await continueGate(repA.isHuman);
+  if(await checkpoint()) return;
+  await runFor(S.teamB, repB);
+  if(await checkpoint()) return;
+  await continueGate(repB.isHuman);
+  if(await checkpoint()) return;
+}
+
+/* ================= RESULTS ================= */
+function screenResults(){
+  const a=S.teamA, b=S.teamB;
+  const winner = a.score===b.score ? null : (a.score>b.score?a:b);
+  mcSpeak(pickLine(MC_LINES.results, winner));
+  render(`
+  <div class="screen results">
+    <div class="eyebrow">Final Tally</div>
+    ${winner ? `<h2 class="winner ${winner.cls}">${winner.name} wins</h2>` : `<h2 class="winner">A perfect tie</h2>`}
+    <div class="final-scores">
+      <div><div class="sb-name" style="color:var(--sage)">${a.name}</div><div class="n">${a.score}</div></div>
+      <div><div class="sb-name" style="color:var(--lavender)">${b.name}</div><div class="n">${b.score}</div></div>
+    </div>
+    <div class="breakdown">
+      ${a.players.map(p=>`<div><span>${a.name} · ${p.name}</span><span>${p.score} pts · best streak ${p.bestStreak}</span></div>`).join('')}
+      ${b.players.map(p=>`<div><span>${b.name} · ${p.name}</span><span>${p.score} pts · best streak ${p.bestStreak}</span></div>`).join('')}
+    </div>
+    <div class="intro-btns">
+      <button class="cta" id="again">Deal Again</button>
+      <button class="ghost" id="toMenu">Back to Title</button>
+    </div>
+  </div>
+  `);
+  AudioFX.chime();
+  $('#again').onclick = ()=> screenTeamSelect();
+  $('#toMenu').onclick = ()=> screenIntro();
+}
+
+/* ================= MAIN SEQUENCE ================= */
+async function runShow(){
+  _showAborted = false;
+  _paused = false;
+  hidePauseOverlay();
+  S.roundIdx=0;
+  mcSpeak(pickLine(MC_LINES.welcome));
+  render(shellHtml(''));
+  await wait(300);
+  if(await checkpoint()) return;
+
+  await runCallRound(ROUNDS[0]);
+  if(await checkpoint()) return;
+
+  S.roundIdx=1; mcSpeak(pickLine(MC_LINES.transition, ROUNDS[1]));
+  S.deck = buildDeck();
+  await runHuntRound(ROUNDS[1]);
+  if(await checkpoint()) return;
+
+  S.roundIdx=2; mcSpeak(pickLine(MC_LINES.transition, ROUNDS[2]));
+  await runFindQueenRound(ROUNDS[2], 3, POINTS.find3);
+  if(await checkpoint()) return;
+
+  S.roundIdx=3; mcSpeak(pickLine(MC_LINES.transition, ROUNDS[3]));
+  S.deck = buildDeck();
+  await runDuelRound(ROUNDS[3]);
+  if(await checkpoint()) return;
+
+  S.roundIdx=4; mcSpeak(pickLine(MC_LINES.transition, ROUNDS[4]));
+  await runFindQueenRound(ROUNDS[4], 6, POINTS.find6);
+  if(await checkpoint()) return;
+
+  S.roundIdx=5; mcSpeak(pickLine(MC_LINES.transition, ROUNDS[5]));
+  S.deck = buildDeck();
+  await runFastRound(ROUNDS[5]);
+  if(await checkpoint()) return;
+
+  S.roundIdx=6;
+  screenResults();
+}
+
+/* ================= BOOT ================= */
+screenIntro();
+</script>
+</body>
+</html>

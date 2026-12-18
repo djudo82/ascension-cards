@@ -26,7 +26,25 @@ tasks.register('syncWebAssets', Copy) {
     from("$webRoot/audio") {
         into 'audio'
     }
+    // Play build only: ship Tournament Edition offline (the site's link is an absolute path that
+    // doesn't exist under file:///android_asset).
+    from("$webRoot") {
+        include 'tournament.html'
+    }
     into "$buildDir/generatedWebAssets"
+    // The website's house-ad banner must not ship: the Play listing declares "no ads".
+    doLast {
+        def page = file("$buildDir/generatedWebAssets/index.html")
+        def out = page.getText('UTF-8')
+            .replaceFirst(/(?s)<aside id="ad-banner-slot".*?<\/aside>\s*/, '')
+            .replaceFirst(/(?s)<script>\s*\/\*\*\s*\* Bottom ad strip.*?<\/script>\s*/, '')
+            .replace('padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));', 'padding-bottom: env(safe-area-inset-bottom, 0px);')
+            .replace('href="/tournament.html"', 'href="tournament.html"')
+        if (out.contains('ADS_BASE_REMOTE') || out.contains('id="ad-banner-slot"') || out.contains('"/tournament.html"') || !out.contains('High · Low · Same')) {
+            throw new GradleException('syncWebAssets: Play copy of index.html did not clean up as expected')
+        }
+        page.setText(out, 'UTF-8')
+    }
 }
 
 preBuild.dependsOn(tasks.named('syncWebAssets'))
@@ -39,8 +57,8 @@ android {
         applicationId "com.rastacamp.ascension"
         minSdk 24
         targetSdk 36
-        versionCode 9
-        versionName "1.0.8"
+        versionCode 10
+        versionName "1.1.0"
     }
 
     sourceSets {

@@ -3,19 +3,81 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ascension — ESP Card Trainer | Intuition Guessing &amp; Party Game</title>
   <meta
     name="description"
-    content="Ascension — a browser-only ESP card trainer (Queen tracker, optional Pro five-card), grimoire, and local records. No account; data stays on your device."
+    content="Ascension is a free ESP card trainer and intuition guessing game in your browser. Practice Queen tracking, play solo or as a party game — no download, no account."
   />
+  <meta
+    name="keywords"
+    content="ESP trainer, intuition game, card game, guessing game, party game, ESP card game, queen tracker, oracle cards, psychic practice, browser game"
+  />
+  <meta name="author" content="RastaCamp" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://ascension.rastacamp.com/" />
   <meta name="theme-color" content="#0a0612" id="metaThemeColor" />
-  <title>Ascension — Card Oracle</title>
-  <!--
-    Google Play WebView loads: index.html?ascension_play=1 (see android/ project) or inject:
-    <script>window.__ASCENSION_PLAY_BUILD__=true</script>
-    Play Console → In-app products: create a managed (one-time) product with ID exactly:
-    ascension_pro_unlock   (price e.g. $4.99). Implement Android BillingClient and call
-    ascensionGrantProEntitlement(true) from JS after purchase/restore is verified.
-  -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Ascension" />
+  <meta property="og:url" content="https://ascension.rastacamp.com/" />
+  <meta property="og:title" content="Ascension — ESP Card Trainer | Intuition Guessing &amp; Party Game" />
+  <meta
+    property="og:description"
+    content="Train your intuition with a free ESP card trainer. Queen tracking, guessing challenges, grimoire guides, and party-friendly play — runs in your browser."
+  />
+  <meta property="og:image" content="https://ascension.rastacamp.com/seo/og-image.png" />
+  <meta property="og:image:alt" content="Ascension ESP card trainer — mystical card oracle game" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Ascension — ESP Card Trainer | Intuition Guessing &amp; Party Game" />
+  <meta
+    name="twitter:description"
+    content="Free browser ESP card trainer: intuition practice, Queen tracking, guessing game &amp; party play."
+  />
+  <meta name="twitter:image" content="https://ascension.rastacamp.com/seo/og-image.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://ascension.rastacamp.com/#website",
+        "url": "https://ascension.rastacamp.com/",
+        "name": "Ascension",
+        "description": "ESP card trainer and intuition guessing game — browser and Android.",
+        "publisher": { "@id": "https://rastacamp.com/#organization" },
+        "inLanguage": "en"
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://rastacamp.com/#organization",
+        "name": "RastaCamp",
+        "url": "https://rastacamp.com/"
+      },
+      {
+        "@type": "VideoGame",
+        "@id": "https://ascension.rastacamp.com/#game",
+        "name": "Ascension",
+        "alternateName": ["Ascension Card Oracle", "Ascension ESP Trainer"],
+        "url": "https://ascension.rastacamp.com/",
+        "description": "Ascension is a free ESP card trainer and intuition guessing game. Practice Queen-of-Clubs tracking, use the grimoire for guided sessions, and play solo or at parties in your browser.",
+        "genre": ["Card Game", "Party Game", "Puzzle", "Educational Game"],
+        "keywords": "ESP trainer, intuition, card game, guessing game, party game, queen tracker, oracle",
+        "applicationCategory": "Game",
+        "operatingSystem": "Web Browser, Android",
+        "playMode": ["SinglePlayer", "CoOp"],
+        "numberOfPlayers": { "@type": "QuantitativeValue", "minValue": 1, "maxValue": 8 },
+        "image": "https://ascension.rastacamp.com/seo/og-image.png",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock"
+        },
+        "publisher": { "@id": "https://rastacamp.com/#organization" }
+      }
+    ]
+  }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Quicksand:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -76,6 +138,8 @@
           var raw = (location.hash || "").replace(/^#/, "");
           if (raw === "game") return "game";
           if (raw === "records") return "records";
+          if (raw === "highlow") return "highlow";
+          if (raw === "oracle") return "oracle";
           if (raw === "pro" || (raw.length >= 3 && raw.indexOf("pro-") === 0)) return "pro";
           if (
             raw === "grimoire" ||
@@ -465,6 +529,74 @@
         radial-gradient(ellipse 120% 80% at 50% -20%, rgba(100, 60, 180, 0.35), transparent),
         radial-gradient(ellipse 80% 50% at 100% 100%, rgba(255, 100, 150, 0.12), transparent),
         radial-gradient(ellipse 60% 40% at 0% 80%, rgba(120, 230, 220, 0.08), transparent);
+      padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Bottom ad strip (Align-matched) */
+    .ad-banner-slot {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 200;
+      width: 100%;
+      min-height: 112px;
+      height: 112px;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: #000;
+      border-top: 1px solid #222;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ad-banner-frame {
+      width: 100%;
+      max-width: 728px;
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .ad-banner-hit {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ad-banner-hit--linked {
+      cursor: pointer;
+    }
+
+    .ad-banner-img {
+      max-width: 100%;
+      max-height: 100%;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .ad-coming-soon-toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(112px + 12px);
+      transform: translateX(-50%);
+      z-index: 201;
+      padding: 10px 18px;
+      background: rgba(20, 20, 20, 0.96);
+      border: 1px solid #c9a227;
+      border-radius: 8px;
+      color: #f5f5f5;
+      opacity: 0;
+      transition: opacity 0.28s ease;
+    }
+
+    .ad-coming-soon-toast--visible {
+      opacity: 1;
     }
 
     .stars {
@@ -667,10 +799,27 @@
       opacity: 1;
     }
 
-    .hub-beta {
-      border-color: rgba(140, 190, 255, 0.42);
-      color: #b8dcff;
-      background: rgba(80, 140, 220, 0.1);
+    .hub-newmode {
+      border-color: rgba(126, 232, 220, 0.5);
+      color: var(--teal);
+      background: linear-gradient(135deg, rgba(126, 232, 220, 0.12), rgba(196, 165, 255, 0.1));
+    }
+    .hub-newmode .hub-new-tag {
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: var(--teal);
+      color: var(--ink-on-accent);
+      border-radius: 999px;
+      padding: 0.1rem 0.45rem;
+      margin-left: 0.35rem;
+      vertical-align: 0.1em;
+    }
+
+    .hub-tournament {
+      border-color: rgba(240, 215, 140, 0.5);
+      color: var(--gold);
+      background: linear-gradient(135deg, rgba(196, 165, 255, 0.14), rgba(240, 215, 140, 0.12));
       font-size: 0.92rem;
     }
 
@@ -1538,12 +1687,78 @@
       font-size: 0.85rem;
       font-weight: 600;
       z-index: 300;
-      transition: transform 0.35s cubic-bezier(0.34, 1.3, 0.64, 1);
+      transition: transform 0.35s cubic-bezier(0.34, 1.3, 0.64, 1), opacity 0.25s, visibility 0s linear 0.35s;
       pointer-events: none;
+      /* hidden for real: the old 120% slide left an empty pill peeking over the bottom banner */
+      opacity: 0;
+      visibility: hidden;
     }
 
     .toast.show {
       transform: translateX(-50%) translateY(0);
+      opacity: 1;
+      visibility: visible;
+      transition: transform 0.35s cubic-bezier(0.34, 1.3, 0.64, 1), opacity 0.2s, visibility 0s;
+    }
+
+    /* sit above the 112px bottom banner when it is showing */
+    body:has(#ad-banner-slot:not([hidden])) .toast {
+      bottom: calc(112px + 1rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    .tut-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 400;
+      background: rgba(10, 6, 20, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+    }
+
+    .tut-backdrop.hidden {
+      display: none;
+    }
+
+    .tut-card {
+      max-width: 380px;
+      width: 100%;
+      background: linear-gradient(160deg, #241a3c, #150f24);
+      border: 1px solid rgba(196, 165, 255, 0.35);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .tut-card h2 {
+      margin: 0 0 0.5rem;
+      color: var(--gold, #f0d78c);
+    }
+
+    .tut-steps {
+      margin: 0.75rem 0 1.1rem;
+      padding-left: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+    }
+
+    .tut-card .btn {
+      width: 100%;
+    }
+
+    .btn-inline-link {
+      background: none;
+      border: none;
+      padding: 0;
+      margin: 0;
+      font: inherit;
+      color: var(--teal);
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
     }
 
     .hud {
@@ -1802,6 +2017,16 @@
       box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.45);
     }
 
+    .queen-card-btn.pro-reveal-pop {
+      animation: proRevealPop 0.5s ease;
+    }
+
+    @keyframes proRevealPop {
+      0% { transform: scale(1); box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.35); }
+      35% { transform: scale(1.12); box-shadow: 0 0 22px rgba(74, 222, 128, 0.65); }
+      100% { transform: scale(1); box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.35); }
+    }
+
     .queen-card-inner {
       position: absolute;
       inset: 0;
@@ -1823,6 +2048,18 @@
       object-position: center;
       display: block;
       background: transparent;
+    }
+
+    html[data-cardback-theme="crimson"] .queen-card-inner img[alt="Card back"] {
+      filter: hue-rotate(320deg) saturate(1.5) brightness(1.02);
+    }
+
+    html[data-cardback-theme="frost"] .queen-card-inner img[alt="Card back"] {
+      filter: grayscale(0.55) hue-rotate(175deg) saturate(1.3) brightness(1.1);
+    }
+
+    html[data-cardback-theme="gold"] .queen-card-inner img[alt="Card back"] {
+      filter: sepia(0.6) saturate(1.7) brightness(1.05) hue-rotate(-10deg);
     }
 
     .cards {
@@ -2266,6 +2503,108 @@
       filter: grayscale(0.25);
     }
 
+    .rank-panel {
+      margin: 0 0 1rem;
+      padding: 0.75rem 0.9rem;
+      border-radius: 12px;
+      border: 1px solid rgba(196, 165, 255, 0.2);
+      background: rgba(0, 0, 0, 0.22);
+    }
+
+    .rank-panel-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .rank-panel-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim, rgba(230, 224, 245, 0.6));
+    }
+
+    .rank-panel-head strong {
+      font-size: 0.95rem;
+      color: var(--gold, #f0d78c);
+    }
+
+    .rank-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .rank-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--teal, #7ee8dc), var(--gold, #f0d78c));
+      transition: width 0.4s ease;
+    }
+
+    .rank-panel-next {
+      display: block;
+      margin-top: 0.4rem;
+      font-size: 0.72rem;
+      color: var(--text-dim, rgba(230, 224, 245, 0.6));
+    }
+
+    .theme-swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 0.65rem;
+    }
+
+    .theme-swatch {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.65rem 0.5rem;
+      border-radius: 12px;
+      border: 1px solid rgba(196, 165, 255, 0.2);
+      background: rgba(0, 0, 0, 0.22);
+      cursor: pointer;
+      color: var(--text);
+      font: inherit;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .theme-swatch:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+
+    .theme-swatch.active {
+      border-color: rgba(126, 232, 220, 0.55);
+      box-shadow: 0 0 16px rgba(126, 232, 220, 0.18);
+    }
+
+    .theme-swatch.locked {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    .theme-swatch-back {
+      width: 44px;
+      height: 60px;
+      border-radius: 6px;
+      background: linear-gradient(145deg, #2a1f45, #141020);
+      border: 1px solid rgba(196, 165, 255, 0.35);
+    }
+
+    .theme-swatch strong {
+      font-size: 0.75rem;
+    }
+
+    .theme-swatch-sub {
+      font-size: 0.65rem;
+      color: var(--text-dim, rgba(230, 224, 245, 0.6));
+      text-align: center;
+    }
+
     .ach-ic {
       font-size: 1.35rem;
       line-height: 1;
@@ -2624,6 +2963,399 @@
         background-position: 50% 50%;
       }
     }
+
+    /* ===== Dec 2026: High · Low · Same and Oracle Draw ===== */
+    #highlow,
+    #oracle {
+      display: none;
+    }
+    html[data-app-screen="highlow"] #highlow,
+    html[data-app-screen="oracle"] #oracle {
+      display: block;
+    }
+    .mode-board {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    .mode-hud {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .mode-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 0.4rem;
+      margin-bottom: 0.9rem;
+    }
+    .mode-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.6rem;
+      margin-top: 1rem;
+    }
+    .mode-board button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .mode-board button:focus-visible,
+    .or-slot:focus-visible,
+    .or-pick:focus-visible {
+      outline: 3px solid var(--teal);
+      outline-offset: 2px;
+    }
+
+    /* High · Low · Same */
+    .hl-table {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: clamp(1rem, 6vw, 2.75rem);
+      margin: 0.5rem 0 0.25rem;
+    }
+    .hl-slot {
+      text-align: center;
+    }
+    .hl-slot-label {
+      display: block;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.45rem;
+    }
+    .hl-card {
+      width: clamp(104px, 28vw, 136px);
+      aspect-ratio: 5 / 7;
+      perspective: 900px;
+      margin: 0 auto;
+    }
+    .hl-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+    .hl-card.is-down .hl-card-inner {
+      transform: rotateY(180deg);
+    }
+    .hl-face,
+    .hl-back {
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+    .hl-face {
+      background: linear-gradient(160deg, #fbfaf7, #ece7dc);
+      color: #17131f;
+      font-family: "Cinzel", serif;
+      font-weight: 700;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+    }
+    .hl-face.is-red {
+      color: #b3203a;
+    }
+    .hl-corner {
+      position: absolute;
+      line-height: 1;
+      text-align: center;
+      font-size: clamp(0.95rem, 3.6vw, 1.2rem);
+    }
+    .hl-corner.tl {
+      top: 8px;
+      left: 9px;
+    }
+    .hl-corner.br {
+      bottom: 8px;
+      right: 9px;
+      transform: rotate(180deg);
+    }
+    .hl-corner span {
+      display: block;
+      font-size: 0.85em;
+    }
+    .hl-pip {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(2.6rem, 11vw, 3.6rem);
+    }
+    .hl-back {
+      transform: rotateY(180deg);
+      background: #1a1030 url("cards/back.webp") center / cover no-repeat;
+      border: 1px solid var(--border-soft);
+    }
+    .hl-card.is-win .hl-face {
+      box-shadow: 0 0 0 3px var(--teal), 0 0 26px rgba(126, 232, 220, 0.55);
+    }
+    .hl-card.is-miss .hl-face {
+      box-shadow: 0 0 0 3px var(--accent-hot), 0 0 22px rgba(255, 158, 205, 0.4);
+    }
+    .hl-left {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.45rem;
+    }
+    .hl-calls {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.55rem;
+      max-width: 460px;
+      margin: 1.1rem auto 0;
+    }
+    .hl-calls button.btn {
+      padding: 0.85rem 0.5rem;
+      font-size: 1rem;
+    }
+    .hl-calls .hl-same {
+      background: linear-gradient(135deg, #2f6f78, #4fa9a0);
+    }
+    .hl-odds {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      min-height: 1.3em;
+      margin-top: 0.55rem;
+    }
+    .hl-history {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.35rem;
+      margin-top: 0.9rem;
+      min-height: 1.9rem;
+    }
+    .hl-chip {
+      font-size: 0.78rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: rgba(0, 0, 0, 0.22);
+    }
+    .hl-chip.ok {
+      border-color: rgba(126, 232, 220, 0.6);
+      color: var(--teal);
+    }
+    .hl-chip.no {
+      border-color: rgba(255, 158, 205, 0.5);
+      color: var(--accent-hot);
+    }
+
+    /* Oracle Draw */
+    .or-slots {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.45rem;
+      margin: 0.3rem 0 0.4rem;
+    }
+    .or-slot {
+      position: relative;
+      aspect-ratio: 3 / 2;
+      border-radius: 9px;
+      border: 1px solid var(--border-soft);
+      padding: 0;
+      cursor: pointer;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(196, 165, 255, 0.28), transparent 62%),
+        repeating-linear-gradient(135deg, #22163c, #22163c 6px, #160f28 6px, #160f28 12px);
+      color: var(--gold);
+      font-family: "Cinzel", serif;
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+    .or-slot .or-num {
+      position: absolute;
+      top: 3px;
+      left: 6px;
+      font-size: 0.68rem;
+      color: var(--muted);
+      font-family: "Quicksand", sans-serif;
+      z-index: 2;
+      text-shadow: 0 1px 2px #000;
+    }
+    .or-slot .or-mark {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      opacity: 0.7;
+    }
+    .or-slot.is-current {
+      box-shadow: 0 0 0 2px var(--teal), 0 0 18px rgba(126, 232, 220, 0.5);
+      transform: translateY(-2px);
+    }
+    .or-slot .or-guess {
+      position: absolute;
+      right: 4px;
+      bottom: 4px;
+      width: 46%;
+      height: auto;
+      aspect-ratio: 3 / 2;
+      object-fit: cover;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      z-index: 2;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+    }
+    .or-slot.is-empty-guess .or-guess {
+      display: none;
+    }
+    .or-slot .or-face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transform: scale(1.08);
+      transition: opacity 0.35s, transform 0.45s;
+    }
+    .or-slot.is-revealed .or-face {
+      opacity: 1;
+      transform: none;
+    }
+    .or-slot.is-revealed .or-mark {
+      display: none;
+    }
+    .or-slot.is-hit {
+      box-shadow: 0 0 0 3px var(--gold), 0 0 22px rgba(240, 215, 140, 0.65);
+    }
+    .or-slot.is-hit::after {
+      content: "✓";
+      position: absolute;
+      top: 2px;
+      right: 5px;
+      z-index: 3;
+      color: #0a0612;
+      background: var(--gold);
+      border-radius: 999px;
+      width: 1.15rem;
+      height: 1.15rem;
+      font: 700 0.75rem/1.15rem "Quicksand", sans-serif;
+    }
+    .or-slot.is-miss .or-face {
+      filter: saturate(0.35) brightness(0.62);
+    }
+    .or-picker-title {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin: 1rem 0 0.5rem;
+    }
+    .or-picker {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.4rem;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    #oracle[data-phase="reveal"] .or-picker,
+    #oracle[data-phase="done"] .or-picker,
+    #oracle[data-phase="reveal"] .or-picker-title,
+    #oracle[data-phase="done"] .or-picker-title,
+    #oracle[data-phase="reveal"] #orClear,
+    #oracle[data-phase="done"] #orClear {
+      display: none;
+    }
+    .or-slot.is-revealed .or-guess {
+      width: 38%;
+      opacity: 0.95;
+    }
+    .or-slot.is-hit .or-guess {
+      display: none;
+    }
+    @media (min-width: 720px) {
+      .or-picker {
+        grid-template-columns: repeat(9, minmax(0, 1fr));
+        max-width: none;
+      }
+    }
+    .or-pick {
+      padding: 0;
+      border-radius: 9px;
+      border: 1px solid var(--border-soft);
+      background: rgba(0, 0, 0, 0.3);
+      color: var(--text);
+      cursor: pointer;
+      overflow: hidden;
+      font-family: "Quicksand", sans-serif;
+      transition: transform 0.12s, border-color 0.15s;
+    }
+    .or-pick img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 3 / 2;
+      object-fit: cover;
+    }
+    .or-pick span {
+      display: block;
+      font-size: clamp(0.56rem, 2.35vw, 0.74rem);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 600;
+      padding: 0.25rem 0.2rem 0.3rem;
+    }
+    .or-pick:hover:not(:disabled) {
+      border-color: var(--teal);
+      transform: translateY(-2px);
+    }
+    .or-pick:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .or-meter {
+      height: 8px;
+      border-radius: 99px;
+      background: rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      position: relative;
+      margin: 0.6rem 0 0.2rem;
+    }
+    .or-meter-fill {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--teal), var(--gold));
+      transition: width 0.4s;
+    }
+    .or-meter-chance {
+      position: absolute;
+      top: -3px;
+      bottom: -3px;
+      width: 2px;
+      background: var(--accent-hot);
+    }
+    .or-legend {
+      font-size: 0.76rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hl-card-inner,
+      .or-slot .or-face {
+        transition: none;
+      }
+    }
   </style>
 </head>
 <body>
@@ -2643,7 +3375,7 @@
     <div class="intro-inner">
       <p class="intro-eyebrow">Oracle · Grimoire · First impression</p>
       <div class="intro-card-art" aria-hidden="true">
-        <img src="cards/back.png" width="168" height="235" alt="" decoding="async" />
+        <img src="cards/back.webp" width="168" height="235" alt="" decoding="async" />
       </div>
       <h1 id="introTitle" class="intro-title"><span class="ascension-headline">✦ ASCENSION ✦</span></h1>
       <p id="introDesc" class="intro-sub">
@@ -2663,6 +3395,19 @@
   <div class="stars" aria-hidden="true"></div>
   <div class="sparkle-layer" id="sparkleLayer" aria-hidden="true"></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="tut-backdrop hidden" id="tutOverlay" role="dialog" aria-modal="true" aria-labelledby="tutTitle">
+    <div class="tut-card">
+      <h2 id="tutTitle">How to play</h2>
+      <p>Three cards, one Queen of Spades. Watch the shuffle, then tap the card you think she's under.</p>
+      <ol class="tut-steps">
+        <li>Tap <strong>Deal / Shuffle</strong> to see the cards, then watch them swap places.</li>
+        <li>Once the cards settle face-down, tap the one you believe hides the Queen of Spades.</li>
+        <li>Guess right and (in Suit combo mode) you'll get one more pick for a bonus round.</li>
+      </ol>
+      <button type="button" class="btn" id="tutGotIt">Got it — let's play</button>
+    </div>
+  </div>
 
   <div class="settings-backdrop" id="settingsBackdrop" aria-hidden="true"></div>
   <div
@@ -2733,29 +3478,31 @@
           <div class="title-flip-card" id="titleFlipCard">
             <div class="title-flip-inner">
               <div class="title-flip-face title-flip-front">
-                <img src="cards/queen_spades.png" width="200" height="280" alt="" decoding="async" />
+                <img src="cards/queen_spades.webp" width="200" height="280" alt="" decoding="async" />
               </div>
               <div class="title-flip-face title-flip-back">
-                <img src="cards/back.png" width="200" height="280" alt="" decoding="async" />
+                <img src="cards/back.webp" width="200" height="280" alt="" decoding="async" />
               </div>
             </div>
           </div>
         </div>
         <h1><span class="ascension-headline">✦ ASCENSION ✦</span></h1>
-        <p class="hub-tagline">Easy ESP Training Card Game</p>
+        <p class="hub-tagline">ESP training card game — intuition, guessing &amp; party play</p>
       </div>
       <nav class="hub-nav" aria-label="Main menu">
         <a href="#game" class="hub-card hub-card-primary">🃏 Play the game</a>
         <a href="#pro" class="hub-card is-pro-only hub-master" id="linkMasterLevel" title="Master level: game-master order, four finds on a five-card board">🎴 Master level</a>
+        <a href="#highlow" class="hub-card hub-newmode" title="Higher, Lower or Same: call the next card before it falls">⬆⬇ High · Low · Same<span class="hub-new-tag">New</span></a>
+        <a href="#oracle" class="hub-card hub-newmode" title="Oracle Draw: call every symbol in a 5, 10 or 20 card deck, then see how you did">🔮 Oracle Draw<span class="hub-new-tag">New</span></a>
         <a href="#grimoire" class="hub-card">📖 Grimoire &amp; help</a>
         <a href="#records" class="hub-card">🏆 Records &amp; achievements</a>
         <a
-          href="https://8c4eeb8d.sibforms.com/serve/MUIFAK-96xldqEuYKlnc0vS2OncQMQIXe9Z2kpQzDOHM6BrCfVIYpVGxeqGnriucGnmHAes7oux9NHSNJrbSO7H1qPm-ieHdVLq0tSEkU87WGGPrKnm63FD4vBOSI594jph6owDm4dTy6w76wzp7aMcDXiFzXtFAWNPXgPLpFZ9lqPI6qdEHqgNMv-yKhxeSVZg8JEiMcK92HMsAjw=="
-          class="hub-card hub-beta"
+          href="/tournament.html"
+          class="hub-card hub-tournament"
           target="_blank"
           rel="noopener noreferrer"
-          title="Leave your email to join the play-testing group"
-        >📧 Join beta testing</a>
+          title="Beta: a hosted show — two teams, an MC, and five rounds of the oracle"
+        >✨ Beta: Tournament Edition</a>
         <button type="button" class="hub-card" id="btnOpenSettings">⚙ Settings</button>
         <button type="button" class="hub-card hub-pro" id="btnPro" aria-pressed="false" title="Show or hide Master-level content in the grimoire and the Master level button on this screen">Pro: off</button>
         <button type="button" class="hub-card hub-pro hub-pro-restore" id="btnProRestore" style="display: none" hidden>
@@ -2766,14 +3513,9 @@
         </button>
       </nav>
       <p id="googleAccountLine" style="display: none; margin: 0.65rem 0 0; font-size: 0.88rem; opacity: 0.9; text-align: center"></p>
-      <div id="ascensionStripeUnlock" class="hub-stripe-unlock" hidden style="margin:1rem auto 0;max-width:28rem;text-align:center;padding:0.85rem 1rem;border-radius:12px;background:var(--bg-panel);border:1px solid var(--border-soft)">
-        <p style="margin:0 0 0.65rem;font-size:0.92rem">Unlock <strong>Master level</strong> and Pro grimoire — one-time <strong>$4.99</strong> on the web.</p>
-        <p style="margin:0 0 0.55rem;font-size:0.85rem;opacity:0.9">After payment you return here with Pro unlocked automatically.</p>
-        <script async src="https://js.stripe.com/v3/buy-button.js"></script>
-        <stripe-buy-button buy-button-id="buy_btn_1Th0JmGs5M6VYICJemfMDmYr" publishable-key="pk_live_51Tg9fGGs5M6VYICJjerdsOUmveILN4GaT5XDAsDcvyYJbwsJZaZ7UDhHGdRRULioTBmHFY3bBqfrCkk88eDknb9U00zafoxFpI"></stripe-buy-button>
-      </div>
       <div class="hub-foot">
         <p style="margin:0 0 0.35rem">Ascension runs in your browser or as the Android app — no game server · progress stays on <strong>this device</strong> (export JSON from Master level to move data)</p>
+        <p style="margin:0 0 0.35rem"><a href="https://play.google.com/store/apps/details?id=com.rastacamp.ascension" target="_blank" rel="noopener noreferrer" style="color:var(--teal);font-weight:600">Get Ascension on Google Play</a></p>
         <p style="margin:0">
           <button type="button" id="btnReplayIntro">Replay opening</button>
           ·
@@ -2799,6 +3541,10 @@
           <p>
             The <strong>opening splash</strong> shows once per browser tab session (until you close the tab). Use <strong>Replay opening</strong> on the <strong>title menu</strong> to see it again. Tap <strong>Exit</strong> (top-right) or <em>Skip</em> to bypass the fade if you’re in a hurry.
           </p>
+          <p>
+            New to the card game? A short <strong>how-to-play tutorial</strong> appears the first time you open <strong>Play the game</strong>. Want to see it again?
+            <button type="button" class="btn-inline-link" id="btnReplayTutorial">Replay the tutorial</button>
+          </p>
 
           <h3>Playing on PC or online (browser)</h3>
           <p>
@@ -2806,6 +3552,8 @@
           </p>
           <ul>
             <li><strong>Play the game</strong> — three-card Queen trainer (Basic or Suit combo).</li>
+            <li><strong>High · Low · Same</strong> — the Tournament Edition’s opening round, solo: call whether the next card is higher, lower, or the same. Round of 9, or Three strikes.</li>
+            <li><strong>Oracle Draw</strong> — a face-down deck of 5, 10 or 20 symbol cards (Circle, Star, Square, Triangle, Honeycomb, Flower, Stone, Fire, Water). Call every draw first, then reveal and compare your hits with luck (1 in 9).</li>
             <li><strong>Pro: on</strong> — shows <strong>Master level</strong> (five-card) and extended grimoire sections.</li>
             <li><strong>Grimoire &amp; help</strong> — guided path, session toolkit, and this help panel.</li>
             <li>Scores and journal text live in that browser’s storage. Use <strong>Master level → Data &amp; tools → Export</strong> before switching computers or clearing site data.</li>
@@ -2814,6 +3562,7 @@
           <h3>Playing on Android (Google Play app)</h3>
           <p>
             The Play build bundles the same page offline in a WebView. <strong>Master level</strong> is a one-time <strong>$4.99</strong> unlock (<code>ascension_pro_unlock</code> in Play Console). Sign in with <strong>Google</strong> on the title menu, then use <strong>Restore purchase</strong> on the same Google Play account if you reinstall or change phones.
+            <a href="https://play.google.com/store/apps/details?id=com.rastacamp.ascension" target="_blank" rel="noopener noreferrer" style="color:var(--teal);font-weight:600">Open in Google Play</a>.
           </p>
 
           <h3>Reading order</h3>
@@ -3280,6 +4029,84 @@
 
     </section>
 
+    <section id="highlow" class="app-screen" aria-label="High, Low or Same card game">
+      <div class="screen-top-bar">
+        <a href="#title" class="btn-back-title">← Title</a>
+      </div>
+      <div class="mode-hud">
+        <div class="hud-pill">✨ <strong>Score</strong> <span id="hlScore">0</span></div>
+        <div class="hud-pill">🔥 <strong>Streak</strong> <span id="hlStreak">0</span></div>
+        <div class="hud-pill" id="hlProgressPill">🃏 <strong>Calls</strong> <span id="hlProgress">0 / 9</span></div>
+        <div class="hud-pill">🏆 <strong>Best</strong> <span id="hlBest">0</span></div>
+      </div>
+      <section class="board mode-board" aria-label="High Low Same table">
+        <h2>⬆⬇ HIGH · LOW · SAME — The Call</h2>
+        <div class="mode-toolbar" role="group" aria-label="Game length">
+          <span class="queen-label">Length</span>
+          <button type="button" class="queen-chip is-selected" data-hl-mode="nine" aria-pressed="true">Round of 9</button>
+          <button type="button" class="queen-chip" data-hl-mode="strikes" aria-pressed="false">Three strikes</button>
+        </div>
+        <p class="phase-msg" id="hlMsg" aria-live="polite">The first card is face up. Will the next one be higher, lower, or the same?</p>
+        <div class="hl-table">
+          <div class="hl-slot">
+            <span class="hl-slot-label">Showing</span>
+            <div class="hl-card" id="hlCur" aria-live="polite"></div>
+          </div>
+          <div class="hl-slot">
+            <span class="hl-slot-label">Next</span>
+            <div class="hl-card is-down" id="hlNext"></div>
+            <div class="hl-left" id="hlLeft">51 left in the deck</div>
+          </div>
+        </div>
+        <div class="hl-calls" role="group" aria-label="Your call">
+          <button type="button" class="btn" id="hlHigher">⬆ Higher</button>
+          <button type="button" class="btn hl-same" id="hlSame">＝ Same</button>
+          <button type="button" class="btn" id="hlLower">⬇ Lower</button>
+        </div>
+        <p class="hl-odds" id="hlOdds"></p>
+        <div class="hl-history" id="hlHistory" aria-label="Calls this game"></div>
+        <div class="mode-controls">
+          <button type="button" class="btn btn-ghost" id="hlDeal">🔀 New game</button>
+        </div>
+        <div class="result-box" id="hlResult" role="status">
+          Aces are high. <strong>Higher</strong> or <strong>Lower</strong> pays 10, a correct <strong>Same</strong> pays 25, and every call in a row adds a streak bonus. Call first; the odds show up after the card falls.
+        </div>
+      </section>
+    </section>
+
+    <section id="oracle" class="app-screen" aria-label="Oracle Draw symbol game">
+      <div class="screen-top-bar">
+        <a href="#title" class="btn-back-title">← Title</a>
+      </div>
+      <div class="mode-hud">
+        <div class="hud-pill">🔮 <strong>Hits</strong> <span id="orHits">0</span></div>
+        <div class="hud-pill">🎯 <strong>Luck alone</strong> <span id="orChance">1.1</span></div>
+        <div class="hud-pill">🏆 <strong>Best</strong> <span id="orBest">—</span></div>
+        <div class="hud-pill">📈 <strong>Lifetime</strong> <span id="orLife">—</span></div>
+      </div>
+      <section class="board mode-board" aria-label="Oracle Draw table">
+        <h2>🔮 ORACLE DRAW</h2>
+        <div class="mode-toolbar" role="group" aria-label="Deck size">
+          <span class="queen-label">Deck</span>
+          <button type="button" class="queen-chip" data-or-size="5" aria-pressed="false">5 cards</button>
+          <button type="button" class="queen-chip is-selected" data-or-size="10" aria-pressed="true">10 cards</button>
+          <button type="button" class="queen-chip" data-or-size="20" aria-pressed="false">20 cards</button>
+        </div>
+        <p class="phase-msg" id="orMsg" aria-live="polite">The deck is shuffled face down. Call each draw in order, then reveal them all at once.</p>
+        <div class="or-slots" id="orSlots" role="group" aria-label="Face-down draws"></div>
+        <div class="or-picker-title" id="orPickerTitle">Pick a symbol for draw 1</div>
+        <div class="or-picker" id="orPicker" role="group" aria-label="Symbols"></div>
+        <div class="mode-controls">
+          <button type="button" class="btn" id="orReveal" disabled>👁 Reveal the deck</button>
+          <button type="button" class="btn btn-ghost" id="orClear">↺ Clear my calls</button>
+          <button type="button" class="btn btn-ghost" id="orNew">🔀 New deck</button>
+        </div>
+        <div class="result-box" id="orResult" role="status">
+          Nine symbols: Circle, Star, Square, Triangle, Honeycomb, Flower, Stone, Fire and Water. Each draw is one of the nine, so luck alone gets about <strong>1 in 9</strong> right. Tap a draw to change your call before you reveal.
+        </div>
+      </section>
+    </section>
+
     <section id="records" class="app-screen" aria-label="Records and achievements">
       <div class="screen-top-bar">
         <a href="#title" class="btn-back-title">← Title</a>
@@ -3292,6 +4119,14 @@
           <span class="ach-pill" id="achProgressPill"></span>
         </summary>
         <div class="grimoire-body records-body">
+          <div class="rank-panel" aria-label="Lifetime standing">
+            <div class="rank-panel-head">
+              <span class="rank-panel-label">Standing</span>
+              <strong id="rankTitle">Seeker</strong>
+            </div>
+            <div class="rank-bar"><div class="rank-bar-fill" id="rankBarFill" style="width:0%"></div></div>
+            <span class="rank-panel-next" id="rankNext">—</span>
+          </div>
           <div class="records-grid">
             <div class="records-col">
               <h3>Personal bests</h3>
@@ -3318,6 +4153,9 @@
               <h3>Achievements <span class="ach-count" id="achUnlockedCount"></span></h3>
               <p class="howto" style="margin-bottom:0.65rem">Achievements are tied to the <strong>Queen tracker</strong> only. Pro has separate stats below. Full reset (title menu) clears both; export a backup on Pro if you need your numbers.</p>
               <div class="achievements-grid" id="achievementsGrid"></div>
+              <h3>Card back themes</h3>
+              <p class="howto" style="margin-bottom:0.65rem">Unlock new card back looks by earning achievements above.</p>
+              <div class="theme-swatch-grid" id="cardBackThemesGrid"></div>
             </div>
           </div>
         </div>
@@ -3354,7 +4192,7 @@
         <div class="controls">
           <button type="button" class="btn" id="btnProRound">🔀 New round</button>
         </div>
-        <div class="result-box" id="proResultBox" role="status" aria-live="polite">Five unique cards (three Queens, Queen of Clubs, and a Joker). The game master names a <strong>sequence</strong> of all five: you have four steps to <strong>find the next card</strong> on the board. Correct picks are marked off; after four, one card is left and the win is clear. Face art uses <code>cards/queen of clubs.PNG</code>; each new round picks <code>cards/joker.PNG</code> or <code>cards/jokers.PNG</code> at random for the Joker. Placeholder text appears if an image fails to load. Tap <strong>New round</strong> to start another descent.</div>
+        <div class="result-box" id="proResultBox" role="status" aria-live="polite">Five unique cards (three Queens, Queen of Clubs, and a Joker). The game master names a <strong>sequence</strong> of all five: you have four steps to <strong>find the next card</strong> on the board. Correct picks are marked off; after four, one card is left and the win is clear. Face art uses <code>cards/queen_clubs.webp</code>; each new round picks <code>cards/joker.webp</code> or <code>cards/jokers.webp</code> at random for the Joker. Placeholder text appears if an image fails to load. Tap <strong>New round</strong> to start another descent.</div>
       </div>
 
       <div id="pro-utils" class="pro-utils" aria-label="Data and backup">
@@ -3379,16 +4217,16 @@
   <script>
     (function () {
       /** Card PNGs: same files as `frontend/dist/cards/` (copied to `ascension-cards/cards/` and `frontend/public/cards/`). */
-      const CARD_BACK_SRC = "cards/back.png";
+      const CARD_BACK_SRC = "cards/back.webp";
       const QUEEN_FACE_ALT = {
         QS: "Queen of Spades",
         QH: "Queen of Hearts",
         QD: "Queen of Diamonds",
       };
       const BASE_CARDS = [
-        { id: "QS", suit: "spades", faceSrc: "cards/queen_spades.png" },
-        { id: "QH", suit: "hearts", faceSrc: "cards/queen_hearts.png" },
-        { id: "QD", suit: "diamonds", faceSrc: "cards/queen_diamonds.png" },
+        { id: "QS", suit: "spades", faceSrc: "cards/queen_spades.webp" },
+        { id: "QH", suit: "hearts", faceSrc: "cards/queen_hearts.webp" },
+        { id: "QD", suit: "diamonds", faceSrc: "cards/queen_diamonds.webp" },
       ];
 
       const ESP_TIPS = [
@@ -3449,6 +4287,8 @@
         legacySpreads: "ascension_v1_spreads",
         legacyLeaderboard: "ascension_v1_leaderboard",
         legacyGameRecords: "ascension_v1_game_records",
+        tutorialSeen: "ascension_v1_tutorial_seen",
+        cardBackTheme: "ascension_v1_cardback_theme",
       };
 
       const DEFAULT_QUEEN_RECORDS = {
@@ -3515,6 +4355,94 @@
         { id: "q_combo10", icon: "🎯", title: "Combo regular", desc: "Win 10 Suit combo rounds.", check: (c) => c.records.comboWins >= 10 },
       ];
 
+      const RANKS = [
+        { title: "Seeker", min: 0 },
+        { title: "Pathfinder", min: 5 },
+        { title: "Adept", min: 15 },
+        { title: "Virtuoso", min: 30 },
+        { title: "Grandmaster", min: 50 },
+      ];
+
+      function lifetimeWinsTotal() {
+        const basicWins = parseInt(localStorage.getItem(LS.queenWins) || "0", 10) || 0;
+        const proWins = parseInt(localStorage.getItem("ascension_pro_wins") || "0", 10) || 0;
+        return basicWins + proWins;
+      }
+
+      function currentRankInfo() {
+        const total = lifetimeWinsTotal();
+        let rank = RANKS[0];
+        let next = RANKS[1] || null;
+        for (let i = 0; i < RANKS.length; i++) {
+          if (total >= RANKS[i].min) {
+            rank = RANKS[i];
+            next = RANKS[i + 1] || null;
+          }
+        }
+        const span = next ? next.min - rank.min : 1;
+        const into = next ? Math.min(span, total - rank.min) : span;
+        const pct = next ? Math.round((into / span) * 100) : 100;
+        return { rank, next, total, pct };
+      }
+
+      const CARD_BACK_THEMES = [
+        { id: "classic", label: "Classic", filter: "none", unlockAt: 0 },
+        { id: "crimson", label: "Crimson Rite", filter: "hue-rotate(320deg) saturate(1.5) brightness(1.02)", unlockAt: 2 },
+        { id: "frost", label: "Frostbound", filter: "grayscale(0.55) hue-rotate(175deg) saturate(1.3) brightness(1.1)", unlockAt: 5 },
+        { id: "gold", label: "Gilded", filter: "sepia(0.6) saturate(1.7) brightness(1.05) hue-rotate(-10deg)", unlockAt: 9 },
+      ];
+
+      function getCardBackTheme() {
+        try {
+          return localStorage.getItem(LS.cardBackTheme) || "classic";
+        } catch {
+          return "classic";
+        }
+      }
+
+      function applyCardBackTheme(id) {
+        document.documentElement.setAttribute("data-cardback-theme", id);
+      }
+
+      function setCardBackTheme(id) {
+        const unlocked = loadAchUnlocked();
+        const theme = CARD_BACK_THEMES.find((t) => t.id === id);
+        if (!theme || unlocked.size < theme.unlockAt) return;
+        try {
+          localStorage.setItem(LS.cardBackTheme, id);
+        } catch (e) {}
+        applyCardBackTheme(id);
+        renderCardBackThemes();
+      }
+
+      function renderCardBackThemes() {
+        const grid = document.getElementById("cardBackThemesGrid");
+        if (!grid) return;
+        const unlocked = loadAchUnlocked();
+        const active = getCardBackTheme();
+        grid.innerHTML = CARD_BACK_THEMES.map(function (t) {
+          const isUnlocked = unlocked.size >= t.unlockAt;
+          const isActive = active === t.id && isUnlocked;
+          const cls = "theme-swatch" + (isUnlocked ? "" : " locked") + (isActive ? " active" : "");
+          const sub = isUnlocked
+            ? (isActive ? "Equipped" : "Tap to equip")
+            : "Unlock at " + t.unlockAt + " achievement" + (t.unlockAt === 1 ? "" : "s");
+          return (
+            '<button type="button" class="' + cls + '" data-theme-id="' + t.id + '"' +
+            (isUnlocked ? "" : " disabled") +
+            '><span class="theme-swatch-back" style="filter:' + (isUnlocked ? t.filter : "none") + '"></span>' +
+            '<strong>' + t.label + '</strong><span class="theme-swatch-sub">' + sub + "</span></button>"
+          );
+        }).join("");
+        Array.from(grid.querySelectorAll(".theme-swatch")).forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            setCardBackTheme(btn.dataset.themeId);
+          });
+        });
+      }
+
+      applyCardBackTheme(getCardBackTheme());
+
       function evaluateAndSaveAchievements(ctx) {
         const unlocked = loadAchUnlocked();
         const newly = [];
@@ -3535,6 +4463,17 @@
         const unlocked = loadAchUnlocked();
         const winsShown = parseInt(localStorage.getItem(LS.queenWins) || "0", 10);
         const playedShown = parseInt(localStorage.getItem(LS.queenPlayed) || "0", 10);
+        const rankInfo = currentRankInfo();
+        const rankTitleEl = document.getElementById("rankTitle");
+        const rankNextEl = document.getElementById("rankNext");
+        const rankBarEl = document.getElementById("rankBarFill");
+        if (rankTitleEl) rankTitleEl.textContent = rankInfo.rank.title;
+        if (rankNextEl) {
+          rankNextEl.textContent = rankInfo.next
+            ? (rankInfo.next.min - rankInfo.total) + " win" + (rankInfo.next.min - rankInfo.total === 1 ? "" : "s") + " to " + rankInfo.next.title
+            : "Highest standing reached";
+        }
+        if (rankBarEl) rankBarEl.style.width = rankInfo.pct + "%";
         const pr = document.getElementById("personalRecords");
         if (pr) {
           pr.innerHTML = [
@@ -3605,6 +4544,7 @@
         var cnt = document.getElementById("achUnlockedCount");
         if (pill) pill.textContent = "(" + unlocked.size + "/" + ACHIEVEMENTS.length + ")";
         if (cnt) cnt.textContent = unlocked.size + " / " + ACHIEVEMENTS.length;
+        renderCardBackThemes();
       }
       try {
         window.ascensionRenderRecords = renderRecordsUi;
@@ -3826,6 +4766,7 @@
       let difficulty = "basic";
       let pickedIndex = null;
       let secondPickedIndex = null;
+      let justCorrectIndex = -1;
       /** @type {"hearts"|"diamonds"|null} */
       let targetSuit = null;
       let queenMessage = "";
@@ -3921,6 +4862,7 @@
           btn.className = "queen-card-btn";
           btn.dataset.cardId = card.id;
           if (index === pickedIndex || index === secondPickedIndex) btn.classList.add("picked");
+          if (index === justCorrectIndex && !reducedMotion) btn.classList.add("pro-reveal-pop");
           btn.disabled = !handleClick;
           if (handleClick) {
             btn.addEventListener("click", (ev) => {
@@ -3945,6 +4887,7 @@
           );
           queenCardRow.appendChild(btn);
         }
+        justCorrectIndex = -1;
       }
 
       function performOneShuffleFlip() {
@@ -4032,6 +4975,7 @@
             queenMessage = "Well done. You found the Queen of Spades.";
             phase = "round_result";
             registerResult(true);
+            justCorrectIndex = index;
             renderQueenRow();
             resultBox.innerHTML = queenMessage;
             setPhaseMsg("Round complete — deal a new round when ready.");
@@ -4067,6 +5011,7 @@
           if (window.ascensionAudio) window.ascensionAudio.playCorrect();
           queenMessage = "Excellent. You tracked both Queens correctly.";
           registerResult(true);
+          justCorrectIndex = index;
         } else {
           if (window.ascensionAudio) window.ascensionAudio.playIncorrect();
           queenMessage = "Close, but not quite. New round when you are ready.";
@@ -4188,13 +5133,13 @@
   </script>
   <script>
     (function () {
-      const CARD_BACK_PRO = "cards/back.png";
-      const PRO_JOKER_FACES = ["cards/joker.PNG", "cards/jokers.PNG"];
+      const CARD_BACK_PRO = "cards/back.webp";
+      const PRO_JOKER_FACES = ["cards/joker.webp", "cards/jokers.webp"];
       const PRO_DECK_BASE = [
-        { id: "QS", label: "Queen of Spades", faceSrc: "cards/queen_spades.png" },
-        { id: "QH", label: "Queen of Hearts", faceSrc: "cards/queen_hearts.png" },
-        { id: "QD", label: "Queen of Diamonds", faceSrc: "cards/queen_diamonds.png" },
-        { id: "QC", label: "Queen of Clubs", faceSrc: "cards/queen%20of%20clubs.PNG" },
+        { id: "QS", label: "Queen of Spades", faceSrc: "cards/queen_spades.webp" },
+        { id: "QH", label: "Queen of Hearts", faceSrc: "cards/queen_hearts.webp" },
+        { id: "QD", label: "Queen of Diamonds", faceSrc: "cards/queen_diamonds.webp" },
+        { id: "QC", label: "Queen of Clubs", faceSrc: "cards/queen_clubs.webp" },
         { id: "JOK", label: "Joker" },
       ];
       function proDeckSnapshot() {
@@ -4224,6 +5169,7 @@
       let pStep = 0;
       const pElim = new Set();
       let pPicked = null;
+      let pJustCorrectIdx = -1;
       let pProRoundWon = false;
       let pRaf = null;
       let pSess = 0;
@@ -4291,6 +5237,7 @@
           if (pElim.has(i) && pPhase !== "shuffling" && pPhase !== "show_faces")
             btn.classList.add("pro-eliminated");
           if (lastIdx === i) btn.classList.add("pro-last-obvious");
+          if (i === pJustCorrectIdx && !rm) btn.classList.add("pro-reveal-pop");
           btn.disabled = !pick;
           if (pick) btn.addEventListener("click", () => pOnPick(i));
           const inner = document.createElement("span");
@@ -4329,6 +5276,7 @@
           btn.setAttribute("aria-label", aria);
           proRow.appendChild(btn);
         }
+        pJustCorrectIdx = -1;
         saveHud();
       }
       function pOnPick(i) {
@@ -4361,6 +5309,7 @@
         pStep += 1;
         if (pStep < 4) {
           if (window.ascensionAudio) window.ascensionAudio.playCorrect();
+          pJustCorrectIdx = i;
           pRender();
           proResult.textContent =
             "That was " + got.label + " — out of play. " +
@@ -4381,6 +5330,7 @@
           localStorage.setItem(LS_p.wins, String(pr.wins));
           localStorage.setItem(LS_p.played, String(pr.played));
         } catch (e) {}
+        pJustCorrectIdx = i;
         pRender();
         proResult.textContent =
           "All four game-master targets found. The only card left is " + lastC.label + " — obvious, so the round is yours.";
@@ -4601,22 +5551,16 @@
       function syncProChrome() {
         syncPlayAccountChrome();
         var stripeBox = document.getElementById("ascensionStripeUnlock");
-        if (stripeBox) {
-          if (!isPlayBuild() && !isEntitled()) {
-            stripeBox.removeAttribute("hidden");
-          } else {
-            stripeBox.setAttribute("hidden", "hidden");
-          }
-        }
+        if (stripeBox) stripeBox.setAttribute("hidden", "hidden");
         if (!btn) return;
         if (!isEntitled()) {
-          btn.textContent = "Unlock Master — $4.99";
+          btn.textContent = isPlayBuild() ? "Unlock Master — $4.99" : "Pro $4.99";
           btn.setAttribute("aria-pressed", "false");
           btn.setAttribute(
             "title",
             isPlayBuild()
               ? "One-time purchase. Unlocks Master level and Pro grimoire content on this device after Google Play confirms payment."
-              : "One-time $4.99 web purchase via Stripe. Unlocks Master level and Pro grimoire on this browser.",
+              : "One-time $4.99 web purchase via Stripe. Opens payment link in a new tab.",
           );
           if (btnRestore && isPlayBuild()) {
             btnRestore.style.display = "";
@@ -4695,13 +5639,7 @@
                 );
               }
             } else {
-              var box = document.getElementById("ascensionStripeUnlock");
-              if (box) {
-                box.removeAttribute("hidden");
-                box.scrollIntoView({ behavior: "smooth", block: "nearest" });
-              } else {
-                window.open("https://buy.stripe.com/fZu5kDbjO191bR5dhS8AE00", "_blank", "noopener");
-              }
+              window.open("https://buy.stripe.com/fZu5kDbjO191bR5dhS8AE00", "_blank", "noopener");
             }
             return;
           }
@@ -4793,7 +5731,7 @@
       }
 
       var bgm = new Audio();
-      bgm.preload = "auto";
+      bgm.preload = "none"; // the song only downloads once it is allowed to play (Dec 18)
       var roundBgmActive = false;
 
       function stopBgmHard() {
@@ -4896,12 +5834,20 @@
         } catch (e) {}
       }
 
+      function vibrate(pattern) {
+        try {
+          if (sfxEnabled() && navigator.vibrate) navigator.vibrate(pattern);
+        } catch (e) {}
+      }
+
       function playCorrect() {
         playSfx(pick(CORRECT));
+        vibrate(15);
       }
 
       function playIncorrect() {
         playSfx(pick(INCORRECT));
+        vibrate([30, 40, 30]);
       }
 
       function syncFromStorage() {
@@ -4940,6 +5886,41 @@
         window.setTimeout(syncNavigation, 0);
       });
       window.setTimeout(syncNavigation, 0);
+
+      var TUTORIAL_SEEN_KEY = "ascension_v1_tutorial_seen";
+      function maybeShowGameplayTutorial() {
+        if (document.documentElement.getAttribute("data-app-screen") !== "game") return;
+        var seen;
+        try {
+          seen = localStorage.getItem(TUTORIAL_SEEN_KEY);
+        } catch (e) {
+          seen = "1";
+        }
+        if (seen) return;
+        var overlay = document.getElementById("tutOverlay");
+        if (overlay) overlay.classList.remove("hidden");
+      }
+      var tutGotItBtn = document.getElementById("tutGotIt");
+      if (tutGotItBtn) {
+        tutGotItBtn.addEventListener("click", function () {
+          try {
+            localStorage.setItem(TUTORIAL_SEEN_KEY, "1");
+          } catch (e) {}
+          var overlay = document.getElementById("tutOverlay");
+          if (overlay) overlay.classList.add("hidden");
+        });
+      }
+      window.addEventListener("hashchange", function () {
+        window.setTimeout(maybeShowGameplayTutorial, 0);
+      });
+      window.setTimeout(maybeShowGameplayTutorial, 0);
+      var btnReplayTutorial = document.getElementById("btnReplayTutorial");
+      if (btnReplayTutorial) {
+        btnReplayTutorial.addEventListener("click", function () {
+          var overlay = document.getElementById("tutOverlay");
+          if (overlay) overlay.classList.remove("hidden");
+        });
+      }
 
       if (document.documentElement.classList.contains("intro-done")) {
         window.addEventListener(
@@ -5352,6 +6333,639 @@
       );
 
       syncRadiosFromStorage();
+    })();
+  </script>
+
+  <aside id="ad-banner-slot" class="ad-banner-slot" role="region" aria-label="Other RastaCamp projects" data-ad-width="728" data-ad-height="112" data-ad-rotator="true">
+    <div id="ad-banner-frame" class="ad-banner-frame">
+      <div id="ad-banner-hit" class="ad-banner-hit" tabindex="-1">
+        <img id="ad-banner-img" class="ad-banner-img" alt="" width="728" height="112" decoding="async" />
+      </div>
+    </div>
+  </aside>
+  <script>
+    /**
+     * Bottom ad strip — Align-matched. Ascension has no local assets/ads/ folder,
+     * so this points at Align's already-deployed banner images instead of duplicating them.
+     */
+    (function () {
+      const ADS_BASE_REMOTE = "https://7days.rastacamp.com/ads/";
+      const MANIFEST_URL = ADS_BASE_REMOTE + "manifest.json";
+      const ALIGN_ADS = "https://align.rastacamp.com/assets/ads/";
+
+      const LOCAL_BANNERS = [
+        { file: ALIGN_ADS + "polisad.png", url: "https://polis.rastacamp.com" },
+        { file: ALIGN_ADS + "polisad2.png", url: "https://polis.rastacamp.com" },
+        { file: ALIGN_ADS + "audiobookad.png", url: "https://audiobook.rastacamp.com" },
+        { file: ALIGN_ADS + "audiobookad2.png", url: "https://audiobook.rastacamp.com" },
+        { file: ALIGN_ADS + "repbattlead.png", url: "https://repbattle.rastacamp.com" },
+        { file: ALIGN_ADS + "repbattlead2.png", url: "https://repbattle.rastacamp.com" },
+        { file: ALIGN_ADS + "crumblead.png", url: "https://crumble.rastacamp.com" },
+        { file: ALIGN_ADS + "crumblead2.png", url: "https://crumble.rastacamp.com" },
+        { file: ALIGN_ADS + "mirrorsad.png", url: "https://mirrors.rastacamp.com" },
+        { file: ALIGN_ADS + "mirrorsad2.png", url: "https://mirrors.rastacamp.com" },
+        { file: ALIGN_ADS + "campfiyaad.png", url: "https://campfiya.rastacamp.com" },
+        { file: ALIGN_ADS + "campfiyaad2.png", url: "https://campfiya.rastacamp.com" },
+        { file: ALIGN_ADS + "blackspacead.png", url: "https://blackspace.rastacamp.com" },
+        { file: ALIGN_ADS + "blackspacead2.png", url: "https://blackspace.rastacamp.com" },
+        { file: ALIGN_ADS + "alignad.png", url: "https://align.rastacamp.com" },
+        { file: ALIGN_ADS + "alignad2.png", url: "https://align.rastacamp.com" },
+      ];
+
+      const DEFAULT_BANNER_FILES = [
+        "terrorwell.PNG", "quotes.PNG", "7days.PNG", "crumble.PNG", "foodsafe.PNG", "biosurge.PNG",
+      ];
+
+      const ROTATE_MS = 4000;
+      const PREFIX_URLS = [
+        ["terrorwell", "https://play.google.com/store/apps/details?id=com.djudo.terrorwell"],
+        ["topa", "https://djudo.gumroad.com/l/grove"],
+        ["foodsafe", "https://foodsafe.rastacamp.com"],
+        ["biosurge", "https://biosurge.rastacamp.com"],
+        ["gridstatus", "https://gridstatus.rastacamp.com"],
+        ["groundtruth", "https://groundtruth.rastacamp.com"],
+        ["myair", "https://myair.rastacamp.com"],
+        ["neighborhoodscore", "https://neighborhoodscore.rastacamp.com"],
+        ["newssignal", "https://newssignal.rastacamp.com"],
+        ["quotes", "https://play.google.com/store/apps/details?id=com.lifeforgestudios.quotesapp"],
+        ["skywatch", "https://skywatch.rastacamp.com"],
+        ["watersafe", "https://watersafe.rastacamp.com"],
+        ["7days", "https://play.google.com/store/apps/details?id=com.rastacamp.sevendays"],
+        ["crumble", "https://crumble.rastacamp.com"],
+        ["campfiya", "https://campfiya.rastacamp.com"],
+        ["polis", "https://polis.rastacamp.com"],
+        ["audiobook", "https://audiobook.rastacamp.com"],
+        ["repbattle", "https://repbattle.rastacamp.com"],
+        ["align", "https://align.rastacamp.com"],
+        ["mirrors", "https://mirrors.rastacamp.com"],
+        ["blackspace", "https://blackspace.rastacamp.com"],
+      ];
+
+      function filterBanners(list) {
+        return (list || []).filter((f) => {
+          const base = String(f).replace(/^\/+/, "").toLowerCase();
+          return !base.startsWith("rastacamp") && !base.startsWith("ascension") && base !== "banners4.png";
+        });
+      }
+
+      function fileBase(path) {
+        const i = path.lastIndexOf("/");
+        return (i >= 0 ? path.slice(i + 1) : path).toLowerCase();
+      }
+
+      function clickUrlForAsset(path) {
+        const base = fileBase(path);
+        if (base.startsWith("tools")) return null;
+        for (const [pre, url] of PREFIX_URLS) {
+          if (base.startsWith(pre)) return url;
+        }
+        return null;
+      }
+
+      function showComingSoon() {
+        let el = document.getElementById("ad-coming-soon-toast");
+        if (!el) {
+          el = document.createElement("div");
+          el.id = "ad-coming-soon-toast";
+          el.className = "ad-coming-soon-toast";
+          document.body.appendChild(el);
+        }
+        el.textContent = "Coming soon — this page is not live yet.";
+        el.classList.add("ad-coming-soon-toast--visible");
+        setTimeout(() => el.classList.remove("ad-coming-soon-toast--visible"), 3800);
+      }
+
+      function openAdDestination(url) {
+        fetch(url, { method: "HEAD", mode: "cors", redirect: "follow", cache: "no-cache" })
+          .then((res) => {
+            if (res.status === 404) showComingSoon();
+            else window.open(url, "_blank", "noopener,noreferrer");
+          })
+          .catch(() => window.open(url, "_blank", "noopener,noreferrer"));
+      }
+
+      function pickNextIndex(n, last) {
+        if (n <= 1) return 0;
+        let idx = Math.floor(Math.random() * n);
+        let guard = 0;
+        while (idx === last && guard++ < 16) idx = Math.floor(Math.random() * n);
+        return idx;
+      }
+
+      function initAdBannerRotator() {
+        const slot = document.getElementById("ad-banner-slot");
+        const img = document.getElementById("ad-banner-img");
+        const hit = document.getElementById("ad-banner-hit");
+        if (!slot || !img || !hit || slot.getAttribute("data-ad-rotator") !== "true") return;
+
+        let banners = [];
+        let lastIndex = -1;
+        let currentUrl = null;
+
+        function applyBanner(entry) {
+          currentUrl = entry.url || null;
+          img.src = entry.path;
+          img.alt = "Advertisement";
+          hit.classList.toggle("ad-banner-hit--linked", !!currentUrl);
+          hit.tabIndex = currentUrl ? 0 : -1;
+        }
+
+        function showNext() {
+          if (!banners.length) return;
+          const idx = pickNextIndex(banners.length, lastIndex);
+          lastIndex = idx;
+          applyBanner(banners[idx]);
+        }
+
+        function startWithBanners(list) {
+          banners = list.filter((b) => b?.path);
+          if (!banners.length) return;
+
+          hit.addEventListener("click", () => {
+            if (currentUrl) openAdDestination(currentUrl);
+          });
+
+          img.addEventListener("error", () => {
+            if (banners.length > 1) showNext();
+          });
+
+          showNext();
+          setInterval(showNext, ROTATE_MS);
+        }
+
+        const local = LOCAL_BANNERS.map((b) => ({ path: b.file, url: b.url }));
+        fetch(MANIFEST_URL)
+          .then((r) => (r.ok ? r.json() : Promise.reject()))
+          .then((data) => {
+            const remote = filterBanners(data?.banners).map((f) => {
+              const path = ADS_BASE_REMOTE + String(f).replace(/^\/+/, "");
+              return { path, url: clickUrlForAsset(path) };
+            });
+            startWithBanners([...local, ...remote]);
+          })
+          .catch(() => {
+            const fallback = filterBanners(DEFAULT_BANNER_FILES).map((f) => {
+              const path = ADS_BASE_REMOTE + f;
+              return { path, url: clickUrlForAsset(path) };
+            });
+            startWithBanners([...local, ...fallback]);
+          });
+      }
+
+      // start after the page has loaded, so a slow ad host never holds up the game (Dec 18)
+      if (document.readyState === "complete") initAdBannerRotator();
+      else window.addEventListener("load", () => setTimeout(initAdBannerRotator, 0));
+    })();
+  </script>
+  <script>
+    /* Dec 2026: High · Low · Same (from the Tournament Edition's "The Call") + Oracle Draw (nine symbol cards). */
+    (function () {
+      "use strict";
+      function $(id) { return document.getElementById(id); }
+      function sfx() { return window.ascensionAudio || {}; }
+      function rnd(n) {
+        try {
+          var u = new Uint32Array(1);
+          window.crypto.getRandomValues(u);
+          return u[0] % n;
+        } catch (e) {
+          return Math.floor(Math.random() * n);
+        }
+      }
+      function shuffle(a) {
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = rnd(i + 1), t = a[i];
+          a[i] = a[j];
+          a[j] = t;
+        }
+        return a;
+      }
+      function load(k, d) {
+        try {
+          var v = localStorage.getItem(k);
+          return v ? JSON.parse(v) : d;
+        } catch (e) {
+          return d;
+        }
+      }
+      function save(k, v) {
+        try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+      }
+      function screen() { return document.documentElement.getAttribute("data-app-screen"); }
+      function startMusic() { try { sfx().primeFromUserGesture && sfx().primeFromUserGesture(); sfx().startRoundMusic && sfx().startRoundMusic(); } catch (e) {} }
+      function endMusic() { try { sfx().endRoundMusic && sfx().endRoundMusic(); } catch (e) {} }
+      function good() { try { sfx().playCorrect && sfx().playCorrect(); } catch (e) {} }
+      function bad() { try { sfx().playIncorrect && sfx().playIncorrect(); } catch (e) {} }
+      function selectChip(list, btn) {
+        for (var i = 0; i < list.length; i++) {
+          var on = list[i] === btn;
+          list[i].classList.toggle("is-selected", on);
+          list[i].setAttribute("aria-pressed", on ? "true" : "false");
+        }
+      }
+
+      /* ================= HIGH · LOW · SAME ================= */
+      var SUITS = [
+        { s: "♠", n: "spades", red: false },
+        { s: "♥", n: "hearts", red: true },
+        { s: "♦", n: "diamonds", red: true },
+        { s: "♣", n: "clubs", red: false }
+      ];
+      var RANKS = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"];
+      var RANK_NAMES = { J: "Jack", Q: "Queen", K: "King", A: "Ace" };
+      var PTS = { correct: 10, same: 25, streakStep: 5 };
+      var HL = { mode: "nine", deck: [], cur: null, score: 0, streak: 0, bestStreak: 0, right: 0, calls: 0, strikes: 0, busy: false, live: false };
+
+      function cardName(c) { return (RANK_NAMES[c.r] || c.r) + " of " + c.suit.n; }
+      function cardHtml(c) {
+        var face = '<div class="hl-face' + (c.suit.red ? " is-red" : "") + '">' +
+          '<div class="hl-corner tl">' + c.r + "<span>" + c.suit.s + "</span></div>" +
+          '<div class="hl-pip">' + c.suit.s + "</div>" +
+          '<div class="hl-corner br">' + c.r + "<span>" + c.suit.s + "</span></div></div>";
+        return '<div class="hl-card-inner">' + face + '<div class="hl-back"></div></div>';
+      }
+      function setCard(el, c, down) {
+        el.innerHTML = cardHtml(c || { r: "", suit: SUITS[0] });
+        el.classList.toggle("is-down", !!down);
+        el.classList.remove("is-win", "is-miss");
+        el.setAttribute("aria-label", down || !c ? "Face-down card" : cardName(c));
+      }
+      function hlButtons(on) {
+        ["hlHigher", "hlSame", "hlLower"].forEach(function (id) { $(id).disabled = !on; });
+      }
+      function hlBest() { return load("ascension_hl_best", { nine: 0, strikes: 0 }); }
+      function hlHud() {
+        $("hlScore").textContent = HL.score;
+        $("hlStreak").textContent = HL.streak;
+        if (HL.mode === "nine") {
+          $("hlProgressPill").innerHTML = "🃏 <strong>Calls</strong> <span id=\"hlProgress\">" + HL.calls + " / 9</span>";
+        } else {
+          var x = "";
+          for (var i = 0; i < 3; i++) x += i < HL.strikes ? "✖" : "○";
+          $("hlProgressPill").innerHTML = "💀 <strong>Strikes</strong> <span id=\"hlProgress\">" + x + "</span>";
+        }
+        $("hlBest").textContent = hlBest()[HL.mode] || 0;
+        $("hlLeft").textContent = HL.deck.length + (HL.deck.length === 1 ? " card left" : " cards left") + " in the deck";
+      }
+      function hlNew() {
+        var d = [];
+        SUITS.forEach(function (s) { RANKS.forEach(function (r, i) { d.push({ r: r, v: i + 2, suit: s }); }); });
+        HL.deck = shuffle(d);
+        HL.cur = HL.deck.pop();
+        HL.score = HL.streak = HL.bestStreak = HL.right = HL.calls = HL.strikes = 0;
+        HL.busy = false;
+        HL.live = true;
+        setCard($("hlCur"), HL.cur, false);
+        setCard($("hlNext"), null, true);
+        $("hlHistory").innerHTML = "";
+        $("hlOdds").textContent = "";
+        $("hlMsg").textContent = "Showing the " + cardName(HL.cur) + ". Higher, lower, or the same?";
+        $("hlResult").innerHTML = HL.mode === "nine"
+          ? "Nine calls, one card at a time. Aces are high. A correct <strong>Same</strong> pays 25."
+          : "Keep calling until you miss three times or the deck runs out. Aces are high.";
+        hlButtons(true);
+        hlHud();
+      }
+      function hlCall(g) {
+        if (!HL.live || HL.busy) return;
+        if (HL.calls === 0) startMusic();
+        HL.busy = true;
+        hlButtons(false);
+        var prev = HL.cur;
+        var higher = 0, lower = 0, same = 0;
+        HL.deck.forEach(function (c) { if (c.v > prev.v) higher++; else if (c.v < prev.v) lower++; else same++; });
+        var total = Math.max(1, higher + lower + same);
+        var next = HL.deck.pop();
+        var actual = next.v > prev.v ? "H" : next.v < prev.v ? "L" : "S";
+        var ok = g === actual;
+        var pts = 0;
+        HL.calls++;
+        if (ok) {
+          pts = (g === "S" ? PTS.same : PTS.correct) + PTS.streakStep * HL.streak;
+          HL.streak++;
+          HL.right++;
+          HL.bestStreak = Math.max(HL.bestStreak, HL.streak);
+          HL.score += pts;
+        } else {
+          HL.streak = 0;
+          HL.strikes++;
+        }
+        var nextEl = $("hlNext");
+        setCard(nextEl, next, true);
+        void nextEl.offsetWidth;
+        nextEl.classList.remove("is-down");
+        nextEl.setAttribute("aria-label", cardName(next));
+        var word = { H: "Higher", L: "Lower", S: "Same" };
+        window.setTimeout(function () {
+          nextEl.classList.add(ok ? "is-win" : "is-miss");
+          if (ok) good(); else bad();
+          $("hlMsg").textContent = ok
+            ? "✓ " + cardName(next) + ". " + word[g] + " was right: +" + pts + "."
+            : "✗ " + cardName(next) + ". It was " + word[actual].toLowerCase() + ", not " + word[g].toLowerCase() + ".";
+          $("hlOdds").textContent = "The odds were Higher " + Math.round((higher / total) * 100) + "% · Same " +
+            Math.round((same / total) * 100) + "% · Lower " + Math.round((lower / total) * 100) + "%";
+          var chip = document.createElement("span");
+          chip.className = "hl-chip " + (ok ? "ok" : "no");
+          chip.textContent = next.r + next.suit.s + " " + (g === "H" ? "⬆" : g === "L" ? "⬇" : "＝") + (ok ? " ✓" : " ✗");
+          $("hlHistory").appendChild(chip);
+          hlHud();
+        }, 450);
+        window.setTimeout(function () {
+          HL.cur = next;
+          setCard($("hlCur"), HL.cur, false);
+          setCard(nextEl, null, true);
+          var over = HL.mode === "nine" ? HL.calls >= 9 : HL.strikes >= 3 || HL.deck.length === 0;
+          if (over) return hlEnd();
+          HL.busy = false;
+          hlButtons(true);
+          hlHud();
+        }, 1700);
+      }
+      function hlEnd() {
+        HL.live = false;
+        HL.busy = false;
+        hlButtons(false);
+        var best = hlBest();
+        var newBest = HL.score > (best[HL.mode] || 0);
+        if (newBest) {
+          best[HL.mode] = HL.score;
+          save("ascension_hl_best", best);
+        }
+        var life = load("ascension_hl_life", { games: 0, calls: 0, right: 0 });
+        life.games++;
+        life.calls += HL.calls;
+        life.right += HL.right;
+        save("ascension_hl_life", life);
+        hlHud();
+        endMusic();
+        $("hlMsg").textContent = newBest ? "🏆 New best: " + HL.score + " points!" : "Game over: " + HL.score + " points.";
+        $("hlResult").innerHTML = "<strong>" + HL.right + " of " + HL.calls + "</strong> calls right · best streak <strong>" +
+          HL.bestStreak + "</strong> · <strong>" + HL.score + "</strong> points." +
+          "<br>All time: " + life.right + " of " + life.calls + " calls (" + Math.round((life.right / Math.max(1, life.calls)) * 100) +
+          "%) across " + life.games + (life.games === 1 ? " game" : " games") + ". Tap <strong>New game</strong> to deal again.";
+      }
+
+      /* ================= ORACLE DRAW ================= */
+      var SYMBOLS = [
+        { id: "circle", name: "Circle" },
+        { id: "star", name: "Star" },
+        { id: "square", name: "Square" },
+        { id: "triangle", name: "Triangle" },
+        { id: "honeycomb", name: "Honeycomb" },
+        { id: "flower", name: "Flower" },
+        { id: "stone", name: "Stone" },
+        { id: "fire", name: "Fire" },
+        { id: "water", name: "Water" }
+      ];
+      function symSrc(id) { return "cards/symbols/" + id + ".webp"; }
+      function symName(id) {
+        for (var i = 0; i < SYMBOLS.length; i++) if (SYMBOLS[i].id === id) return SYMBOLS[i].name;
+        return id;
+      }
+      var OR = { size: 10, deck: [], guesses: [], cur: 0, phase: "call", timer: null, hits: 0, shown: 0 };
+
+      function orBuildDeck(n) {
+        // Balanced: every symbol shows up as evenly as the size allows, then the whole deck is shuffled.
+        var out = [];
+        while (out.length < n) {
+          var pass = shuffle(SYMBOLS.map(function (s) { return s.id; }));
+          for (var i = 0; i < pass.length && out.length < n; i++) out.push(pass[i]);
+        }
+        return shuffle(out);
+      }
+      function binomTail(n, k, p) {
+        // Chance that luck alone gets k or more hits out of n.
+        var sum = 0, c = 1;
+        for (var i = 0; i <= n; i++) {
+          if (i > 0) c = (c * (n - i + 1)) / i;
+          if (i >= k) sum += c * Math.pow(p, i) * Math.pow(1 - p, n - i);
+        }
+        return Math.min(1, sum);
+      }
+      function orHud() {
+        $("orHits").textContent = OR.phase === "call" ? "—" : OR.hits + " / " + OR.size;
+        $("orChance").textContent = (OR.size / 9).toFixed(1);
+        var best = load("ascension_oracle_best", {});
+        $("orBest").textContent = best[OR.size] != null ? best[OR.size] + " / " + OR.size : "—";
+        var life = load("ascension_oracle_life", { cards: 0, hits: 0 });
+        $("orLife").textContent = life.cards ? Math.round((life.hits / life.cards) * 1000) / 10 + "% (luck 11.1%)" : "—";
+      }
+      function orRenderPicker() {
+        var box = $("orPicker");
+        box.innerHTML = "";
+        SYMBOLS.forEach(function (s) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "or-pick";
+          b.setAttribute("data-sym", s.id);
+          b.innerHTML = '<img src="' + symSrc(s.id) + '" alt="" width="160" height="104" decoding="async"><span>' + s.name + "</span>";
+          b.setAttribute("aria-label", "Call " + s.name);
+          b.addEventListener("click", function () { orPick(s.id); });
+          box.appendChild(b);
+        });
+      }
+      function orRenderSlots() {
+        var box = $("orSlots");
+        box.innerHTML = "";
+        for (var i = 0; i < OR.size; i++) {
+          (function (i) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "or-slot";
+            b.innerHTML = '<span class="or-num">' + (i + 1) + '</span><span class="or-mark">✦</span>' +
+              '<img class="or-face" alt="" width="240" height="156" decoding="async"><img class="or-guess" alt="" width="80" height="52" decoding="async">';
+            b.addEventListener("click", function () {
+              if (OR.phase !== "call") return;
+              OR.cur = i;
+              orSync();
+            });
+            box.appendChild(b);
+          })(i);
+        }
+        orSync();
+      }
+      function orSync() {
+        $("oracle").setAttribute("data-phase", OR.phase);
+        var slots = $("orSlots").children;
+        var filled = 0;
+        for (var i = 0; i < slots.length; i++) {
+          var b = slots[i], g = OR.guesses[i];
+          if (g) filled++;
+          b.classList.toggle("is-current", OR.phase === "call" && i === OR.cur);
+          b.classList.toggle("is-empty-guess", !g);
+          var gi = b.querySelector(".or-guess");
+          if (g && gi.getAttribute("data-sym") !== g) {
+            gi.src = symSrc(g);
+            gi.setAttribute("data-sym", g);
+          }
+          b.setAttribute("aria-label", "Draw " + (i + 1) + (g ? ": you called " + symName(g) : ": no call yet") +
+            (b.classList.contains("is-revealed") ? ". It was " + symName(OR.deck[i]) + (OR.deck[i] === g ? ", a hit." : ".") : ""));
+        }
+        var picks = $("orPicker").children;
+        for (var k = 0; k < picks.length; k++) picks[k].disabled = OR.phase !== "call";
+        $("orReveal").disabled = OR.phase === "done" || (OR.phase === "call" && filled < OR.size);
+        $("orClear").disabled = OR.phase !== "call" || filled === 0;
+        if (OR.phase === "call") {
+          $("orPickerTitle").textContent = filled < OR.size
+            ? "Pick a symbol for draw " + (OR.cur + 1) + " of " + OR.size
+            : "All " + OR.size + " called. Tap a draw to change it, or reveal.";
+          $("orMsg").textContent = filled < OR.size
+            ? "Hold the deck in mind. Which symbol is draw " + (OR.cur + 1) + "?"
+            : "Your calls are locked in. Reveal the deck when you're ready.";
+        }
+        orHud();
+      }
+      function orNew() {
+        if (OR.timer) window.clearTimeout(OR.timer);
+        OR.timer = null;
+        OR.deck = orBuildDeck(OR.size);
+        OR.guesses = new Array(OR.size).fill(null);
+        OR.cur = 0;
+        OR.hits = 0;
+        OR.shown = 0;
+        OR.phase = "call";
+        $("orSlots").style.gridTemplateColumns = "repeat(5, minmax(0, 1fr))";
+        $("orResult").innerHTML = "A fresh deck of <strong>" + OR.size + "</strong>, shuffled face down. Luck alone gets about <strong>" +
+          (OR.size / 9).toFixed(1) + "</strong> right. Tap a draw to change your call before you reveal.";
+        $("orReveal").textContent = "👁 Reveal the deck";
+        orRenderSlots();
+      }
+      function orPick(id) {
+        if (OR.phase !== "call") return;
+        if (OR.guesses.every(function (g) { return !g; })) startMusic();
+        OR.guesses[OR.cur] = id;
+        for (var step = 1; step <= OR.size; step++) {
+          var j = (OR.cur + step) % OR.size;
+          if (!OR.guesses[j]) { OR.cur = j; break; }
+        }
+        orSync();
+      }
+      function orReveal() {
+        if (OR.phase === "reveal") {
+          // Second tap = show the rest at once.
+          if (OR.timer) window.clearTimeout(OR.timer);
+          while (OR.shown < OR.size) orFlip(OR.shown, true);
+          return orDone();
+        }
+        if (OR.phase !== "call" || OR.guesses.some(function (g) { return !g; })) return;
+        OR.phase = "reveal";
+        orSync();
+        $("orReveal").disabled = false;
+        $("orReveal").textContent = "⏩ Show the rest";
+        $("orMsg").textContent = "Turning the cards…";
+        try { $("orMsg").scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) {}
+        var gap = OR.size > 10 ? 520 : 760;
+        (function next() {
+          if (OR.shown >= OR.size) return orDone();
+          orFlip(OR.shown, false);
+          OR.timer = window.setTimeout(next, gap);
+        })();
+      }
+      function orFlip(i, quiet) {
+        var b = $("orSlots").children[i];
+        var face = b.querySelector(".or-face");
+        face.src = symSrc(OR.deck[i]);
+        b.classList.add("is-revealed");
+        var hit = OR.deck[i] === OR.guesses[i];
+        if (hit) OR.hits++;
+        b.classList.add(hit ? "is-hit" : "is-miss");
+        if (hit && !quiet) good();
+        OR.shown = i + 1;
+        $("orMsg").textContent = "Draw " + (i + 1) + ": " + symName(OR.deck[i]) + (hit ? " ✓ you called it" : " (you called " + symName(OR.guesses[i]) + ")");
+        orSync();
+      }
+      function orDone() {
+        if (OR.phase === "done") return;
+        OR.phase = "done";
+        OR.timer = null;
+        $("orReveal").disabled = true;
+        $("orReveal").textContent = "👁 Reveal the deck";
+        endMusic();
+        var n = OR.size, k = OR.hits, exp = n / 9;
+        var p = binomTail(n, k, 1 / 9);
+        var best = load("ascension_oracle_best", {});
+        var newBest = best[n] == null || k > best[n];
+        if (newBest) { best[n] = k; save("ascension_oracle_best", best); }
+        var life = load("ascension_oracle_life", { cards: 0, hits: 0, decks: 0 });
+        life.cards += n;
+        life.hits += k;
+        life.decks = (life.decks || 0) + 1;
+        save("ascension_oracle_life", life);
+        var verdict;
+        if (k === 0) verdict = "The deck kept its secrets this time. Breathe, reset, and try another.";
+        else if (p > 0.35) verdict = "Right around luck. Your read and the deck didn't line up this round.";
+        else if (p > 0.1) verdict = "A little above luck. Something may have been coming through.";
+        else if (p > 0.02) verdict = "Well above luck. That's a strong read.";
+        else verdict = "Exceptional. Luck alone rarely does this.";
+        var oddsTxt = p >= 0.995 ? "almost every time" : p < 0.001 ? "less than 1 time in 1,000" :
+          "about " + (p >= 0.1 ? Math.round(p * 100) + "% of the time" : "1 time in " + Math.round(1 / p));
+        var pct = Math.round((k / n) * 100), cp = (100 / 9).toFixed(1);
+        $("orMsg").textContent = (newBest && k > 0 ? "🏆 New best! " : "") + k + " of " + n + " called right.";
+        $("orResult").innerHTML = "<strong>" + k + " / " + n + "</strong> hits (" + pct + "%). Luck alone averages " + exp.toFixed(1) +
+          ". " + verdict + (k > 0 ? "<br>Pure guessing scores " + k + " or more " + oddsTxt + "." : "") +
+          '<div class="or-meter" aria-hidden="true"><div class="or-meter-fill" style="width:' + Math.min(100, pct) + '%"></div>' +
+          '<div class="or-meter-chance" style="left:' + cp + '%"></div></div>' +
+          '<div class="or-legend"><span>Your hit rate ' + pct + "%</span><span>Pink line = luck (" + cp + "%)</span></div>" +
+          "Tap <strong>New deck</strong> to go again. Practice, not proof: treat it as a game for your attention.";
+        orSync();
+      }
+
+      function wire() {
+        if (!$("highlow") || !$("oracle")) return;
+        var hlChips = document.querySelectorAll("[data-hl-mode]");
+        Array.prototype.forEach.call(hlChips, function (b) {
+          b.addEventListener("click", function () {
+            HL.mode = b.getAttribute("data-hl-mode");
+            selectChip(hlChips, b);
+            endMusic();
+            hlNew();
+          });
+        });
+        $("hlHigher").addEventListener("click", function () { hlCall("H"); });
+        $("hlLower").addEventListener("click", function () { hlCall("L"); });
+        $("hlSame").addEventListener("click", function () { hlCall("S"); });
+        $("hlDeal").addEventListener("click", function () { endMusic(); hlNew(); });
+        document.addEventListener("keydown", function (e) {
+          if (screen() !== "highlow" || e.altKey || e.ctrlKey || e.metaKey) return;
+          var t = e.target && e.target.tagName;
+          if (t === "INPUT" || t === "TEXTAREA") return;
+          if (e.key === "ArrowUp") { e.preventDefault(); hlCall("H"); }
+          else if (e.key === "ArrowDown") { e.preventDefault(); hlCall("L"); }
+          else if (e.key === "=" || e.key === "s" || e.key === "S") { hlCall("S"); }
+        });
+        var orChips = document.querySelectorAll("[data-or-size]");
+        Array.prototype.forEach.call(orChips, function (b) {
+          b.addEventListener("click", function () {
+            OR.size = parseInt(b.getAttribute("data-or-size"), 10) || 10;
+            selectChip(orChips, b);
+            endMusic();
+            orNew();
+          });
+        });
+        $("orReveal").addEventListener("click", orReveal);
+        $("orClear").addEventListener("click", function () {
+          if (OR.phase !== "call") return;
+          OR.guesses = new Array(OR.size).fill(null);
+          OR.cur = 0;
+          orSync();
+        });
+        $("orNew").addEventListener("click", function () { endMusic(); orNew(); });
+        orRenderPicker();
+        // Warm the nine card faces so reveals never flip to a blank card.
+        SYMBOLS.forEach(function (s) { var im = new Image(); im.decoding = "async"; im.src = symSrc(s.id); });
+        hlNew();
+        orNew();
+        window.addEventListener("hashchange", function () {
+          // Leaving mid-reveal: finish quietly so the record is kept and no timer runs off-screen.
+          if (screen() !== "oracle" && OR.phase === "reveal") {
+            if (OR.timer) window.clearTimeout(OR.timer);
+            while (OR.shown < OR.size) orFlip(OR.shown, true);
+            orDone();
+          }
+        });
+      }
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire);
+      else wire();
     })();
   </script>
 </body>

@@ -9,6 +9,7 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.SystemBarStyle
+import androidx.activity.addCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -42,6 +43,12 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
+        // Android 16 (targetSdk 36) no longer calls onBackPressed(): use the dispatcher,
+        // or Back closes the whole app from any screen.
+        onBackPressedDispatcher.addCallback(this) {
+            if (webView.canGoBack()) webView.goBack() else finish()
+        }
+
         billingBridge = PlayBillingBridge(this, webView)
         googleAuth = GoogleAuthBridge(this, webView)
         googleAuth.registerLauncher()
@@ -73,15 +80,5 @@ class MainActivity : AppCompatActivity() {
 
         // Enables Play-only Pro IAP gate (see index.html ascension_play=1)
         webView.loadUrl("file:///android_asset/index.html?ascension_play=1")
-    }
-
-    @Deprecated("Deprecated in Java")
-    override fun onBackPressed() {
-        if (this::webView.isInitialized && webView.canGoBack()) {
-            webView.goBack()
-        } else {
-            @Suppress("DEPRECATION")
-            super.onBackPressed()
-        }
     }
 }

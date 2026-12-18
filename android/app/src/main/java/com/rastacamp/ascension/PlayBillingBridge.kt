@@ -55,9 +55,9 @@ class PlayBillingBridge(
                 ),
             )
             .build()
-        client.queryProductDetailsAsync(params) { result, list ->
-            if (result.responseCode == BillingClient.BillingResponseCode.OK) {
-                productDetails = list.firstOrNull()
+        client.queryProductDetailsAsync(params) { billingResult, queryProductDetailsResult ->
+            if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
+                productDetails = queryProductDetailsResult.productDetailsList.firstOrNull()
             }
         }
     }
